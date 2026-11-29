@@ -7,6 +7,7 @@ import pytest
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 pytest.importorskip("flask")
+import app as news_feed_app
 from app import create_app
 
 
@@ -98,3 +99,71 @@ def test_authentication_duplicate_user_and_persistence(client):
     post_id = created.get_json()["id"]
     assert reopened.get(f"/posts/{post_id}", headers=headers).get_json()["body"] == "persistent"
     assert reopened.get(f"/posts/{post_id}", headers={"Authorization": "Bearer invalid"}).status_code == 401
+
+
+
+def test_feed_includes_own_and_followed_posts_only(client, monkeypatch):
+    monkeypatch.setattr(news_feed_app.time, "time", lambda: 1_700_000_000)
+    alice_id = register(client, "alice")
+    bob_id = register(client, "bob")
+    carol_id = register(client, "carol")
+    alice = login(client, "alice")
+    bob = login(client, "bob")
+    carol = login(client, "carol")
+
+    assert client.post(f"/users/{bob_id}/follow", headers=alice).status_code == 200
+    assert client.post("/posts", json={"body": "alice post"}, headers=alice).status_code == 201
+    assert client.post("/posts", json={"body": "bob post one"}, headers=bob).status_code == 201
+    assert client.post("/posts", json={"body": "carol private post"}, headers=carol).status_code == 201
+    assert client.post("/posts", json={"body": "bob post two"}, headers=bob).status_code == 201
+
+    response = client.get("/feed", headers=alice)
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert [post["body"] for post in payload["posts"]] == [
+        "bob post two", "bob post one", "alice post"
+    ]
+    assert {post["author_id"] for post in payload["posts"]} == {alice_id, bob_id}
+    assert payload["has_more"] is False
+    assert payload["next_cursor"] is None
+    assert all(post["author_id"] != carol_id for post in payload["posts"])
+
+
+def test_feed_cursor_pagination_is_stable_without_duplicates(client, monkeypatch):
+    monkeypatch.setattr(news_feed_app.time, "time", lambda: 1_700_000_000)
+    bob_id = register(client, "bob")
+    register(client, "alice")
+    alice = login(client, "alice")
+    bob = login(client, "bob")
+    assert client.post(f"/users/{bob_id}/follow", headers=alice).status_code == 200
+
+    for body in ("first", "second", "third", "fourth", "fifth"):
+        assert client.post("/posts", json={"body": body}, headers=bob).status_code == 201
+
+    first = client.get("/feed?limit=2", headers=alice).get_json()
+    second = client.get(
+        f"/feed?limit=2&cursor={first['next_cursor']}", headers=alice
+    ).get_json()
+    third = client.get(
+        f"/feed?limit=2&cursor={second['next_cursor']}", headers=alice
+    ).get_json()
+
+    bodies = [post["body"] for page in (first, second, third) for post in page["posts"]]
+    assert bodies == ["fifth", "fourth", "third", "second", "first"]
+    assert len({post["id"] for page in (first, second, third) for post in page["posts"]}) == 5
+    assert first["has_more"] is True
+    assert second["has_more"] is True
+    assert third["has_more"] is False
+    assert third["next_cursor"] is None
+
+
+@pytest.mark.parametrize("query", ["?limit=0", "?limit=-1", "?limit=abc", "?cursor=not-a-cursor"])
+def test_feed_rejects_invalid_pagination_parameters(client, query):
+    register(client, "alice")
+    headers = login(client, "alice")
+    response = client.get(f"/feed{query}", headers=headers)
+    assert response.status_code == 400
+
+
+def test_feed_requires_authentication(client):
+    assert client.get("/feed").status_code == 401

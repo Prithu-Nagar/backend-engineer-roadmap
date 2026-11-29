@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS posts (
     created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_posts_author_id_id ON posts(author_id, id DESC);
+CREATE INDEX IF NOT EXISTS ix_posts_feed_order ON posts(created_at DESC, id DESC);
 """
 
 
@@ -75,6 +76,35 @@ def _read_token(token: str, secret: str) -> int | None:
         if int(claims["exp"]) <= int(time.time()):
             return None
         return int(claims["sub"])
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError, binascii.Error):
+        return None
+
+
+def _encode_feed_cursor(created_at: int, post_id: int) -> str:
+    payload = json.dumps(
+        {"v": 1, "created_at": created_at, "id": post_id},
+        separators=(",", ":"),
+    ).encode()
+    return _b64(payload)
+
+
+def _decode_feed_cursor(cursor: str) -> tuple[int, int] | None:
+    try:
+        payload = json.loads(_unb64(cursor))
+        if (
+            not isinstance(payload, dict)
+            or type(payload.get("v")) is not int
+            or payload.get("v") != 1
+            or isinstance(payload.get("created_at"), bool)
+            or isinstance(payload.get("id"), bool)
+        ):
+            return None
+        created_at, post_id = payload["created_at"], payload["id"]
+        if not isinstance(created_at, int) or created_at < 0:
+            return None
+        if not isinstance(post_id, int) or post_id < 1:
+            return None
+        return created_at, post_id
     except (ValueError, TypeError, KeyError, json.JSONDecodeError, binascii.Error):
         return None
 
@@ -316,6 +346,60 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         if row is None:
             return jsonify(error="post_not_found"), 404
         return jsonify(dict(row)), 200
+
+    @app.get("/feed")
+    @authenticated
+    def get_feed():
+        raw_limit = request.args.get("limit", "20")
+        try:
+            limit = int(raw_limit)
+        except (TypeError, ValueError):
+            return jsonify(error="invalid_limit"), 400
+        if limit < 1:
+            return jsonify(error="invalid_limit"), 400
+        limit = min(limit, app.config["MAX_PAGE_SIZE"])
+
+        cursor = request.args.get("cursor")
+        cursor_values = _decode_feed_cursor(cursor) if cursor is not None else None
+        if cursor is not None and cursor_values is None:
+            return jsonify(error="invalid_cursor"), 400
+
+        query = """
+            SELECT p.id, p.author_id, u.username AS author_username,
+                   p.body, p.created_at
+            FROM posts p
+            JOIN users u ON u.id = p.author_id
+            WHERE (
+                p.author_id = ?
+                OR EXISTS (
+                    SELECT 1 FROM follows f
+                    WHERE f.follower_id = ? AND f.followed_id = p.author_id
+                )
+            )
+        """
+        params: list[int] = [g.user["id"], g.user["id"]]
+        if cursor_values is not None:
+            created_at, post_id = cursor_values
+            query += " AND (p.created_at < ? OR (p.created_at = ? AND p.id < ?))"
+            params.extend((created_at, created_at, post_id))
+
+        # Baseline ranking is newest-first, with post ID as a stable tie-breaker.
+        query += " ORDER BY p.created_at DESC, p.id DESC LIMIT ?"
+        params.append(limit + 1)
+        with database() as connection:
+            rows = connection.execute(query, params).fetchall()
+
+        has_more = len(rows) > limit
+        page = rows[:limit]
+        next_cursor = (
+            _encode_feed_cursor(page[-1]["created_at"], page[-1]["id"])
+            if has_more and page else None
+        )
+        return jsonify(
+            posts=[dict(row) for row in page],
+            next_cursor=next_cursor,
+            has_more=has_more,
+        ), 200
 
     @app.get("/health")
     def health():

@@ -2,12 +2,15 @@
 
 ## Components
 
-- **API layer:** Flask routes handle authentication, profile, follow, and post
-  requests.
+- **API layer:** Flask routes handle authentication, profiles, follows, posts,
+  and feed retrieval.
 - **Authentication:** HMAC-signed bearer tokens identify the caller. Passwords
   are stored as salted scrypt hashes.
 - **Persistence:** SQLite stores users, directed follow edges, and posts.
   Foreign keys cascade when a user is removed.
+- **Feed query:** A caller's own posts and posts from followed accounts are
+  selected in one query and ordered newest-first with a stable post-ID
+  tie-breaker.
 
 ## Data model
 
@@ -34,8 +37,8 @@ posts
 ```
 
 The composite primary key on `follows` prevents duplicate edges. An additional
-index on `(followed_id, follower_id)` supports follower lookups. Posts have an
-index on `(author_id, id DESC)` for author timelines.
+index on `(followed_id, follower_id)` supports follower lookups. Posts have
+indexes for author timelines and `(created_at DESC, id DESC)` feed ordering.
 
 ## Request flows
 
@@ -46,24 +49,30 @@ index on `(author_id, id DESC)` for author timelines.
    clients cannot nominate another follower.
 4. Post creation derives `author_id` from the authenticated identity.
 5. Post retrieval returns the selected post to an authenticated user.
+6. Feed retrieval selects the caller's posts and posts by followed accounts.
+7. The feed orders by creation time descending and then post ID descending,
+   providing deterministic tie-breaking. A versioned opaque cursor carries the
+   last `(created_at, id)` pair; the next page uses a strict older-than predicate
+   and fetches one extra row to determine whether another page exists.
 
 ## Current milestone boundary
 
-This milestone establishes persistent users, directed follow relationships,
-profiles, and authenticated post creation/retrieval. Feed assembly, cursor
-pagination, and ranking are intentionally deferred to the next milestone.
+The News Feed MVP now includes persistent users, directed follow relationships,
+post creation/retrieval, feed assembly, and cursor pagination. Ranking is a
+deterministic newest-first baseline, not a relevance or engagement model.
 
 ## Consistency and security
 
 - Each mutation runs in an explicit transaction.
 - Foreign keys and uniqueness constraints enforce relationship integrity.
 - SQL parameters are bound rather than interpolated.
-- All social graph and content endpoints require authentication.
+- All social graph, content, and feed endpoints require authentication.
 - Users cannot follow themselves or create content on behalf of another user.
 
 ## Limitations
 
-This is a single-process Flask/SQLite MVP. It does not implement feed assembly, cursor
-pagination, ranking, likes,
-comments, media uploads, notifications, content moderation, block lists,
-search, engagement ranking, token revocation, or distributed caching.
+This is a single-process Flask/SQLite MVP. It does not implement relevance or
+engagement ranking, likes, comments, media uploads, notifications, content
+moderation, block lists, search, token revocation, or distributed caching.
+Cursor pagination is deterministic for its ordering keys but does not provide
+a cross-request database snapshot.

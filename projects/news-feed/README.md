@@ -2,16 +2,21 @@
 
 A runnable, authenticated social news-feed MVP built with Flask and SQLite. It
 supports user registration and profiles, follow/unfollow relationships,
-and persistent post creation and retrieval.
+persistent post creation and retrieval, and a cursor-paginated feed containing
+the authenticated user's posts and posts from followed accounts.
 
 ## Architecture
 
 - Flask exposes the REST API and validates request payloads.
 - SQLite persists users, follow relationships, and posts with foreign-key
-  constraints and indexes for relationship lookups and author timelines.
-- Signed bearer tokens authenticate all user, follow, and post routes.
+  constraints and indexes for relationship lookups, author timelines, and
+  feed ordering.
+- Signed bearer tokens authenticate all user, follow, post, and feed routes.
 - Writes use explicit SQLite transactions; parameterized SQL is used for all
   user-controlled values.
+- Feed ordering is deterministic: newest `created_at` first, then highest post
+  ID. Cursor pagination continues strictly after the last `(created_at, id)`
+  pair from the preceding page.
 
 See [`architecture.md`](architecture.md) for the schema, request flow, and
 scaling limitations.
@@ -41,9 +46,9 @@ curl http://127.0.0.1:5002/health
 Register two users and log in:
 
 ```bash
-curl -s http://127.0.0.1:5002/auth/register -H 'Content-Type: application/json'   -d '{"username":"alice","password":"correct-horse"}'
-curl -s http://127.0.0.1:5002/auth/register -H 'Content-Type: application/json'   -d '{"username":"bob","password":"correct-horse"}'
-curl -s http://127.0.0.1:5002/auth/login -H 'Content-Type: application/json'   -d '{"username":"alice","password":"correct-horse"}'
+curl -s http://127.0.0.1:5002/auth/register -H 'Content-Type: application/json' -d '{"username":"alice","password":"correct-horse"}'
+curl -s http://127.0.0.1:5002/auth/register -H 'Content-Type: application/json' -d '{"username":"bob","password":"correct-horse"}'
+curl -s http://127.0.0.1:5002/auth/login -H 'Content-Type: application/json' -d '{"username":"alice","password":"correct-horse"}'
 ```
 
 Set `TOKEN` to Alice's access token and `BOB_ID` to Bob's returned ID:
@@ -51,9 +56,13 @@ Set `TOKEN` to Alice's access token and `BOB_ID` to Bob's returned ID:
 ```bash
 export TOKEN='<alice-access-token>'
 export BOB_ID='<bob-user-id>'
-curl -s "http://127.0.0.1:5002/users/$BOB_ID/follow" -X POST   -H "Authorization: Bearer $TOKEN"
-curl -s http://127.0.0.1:5002/posts -X POST   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json'   -d '{"body":"Hello from the news feed MVP"}'
+curl -s "http://127.0.0.1:5002/users/$BOB_ID/follow" -X POST -H "Authorization: Bearer $TOKEN"
+curl -s http://127.0.0.1:5002/posts -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"body":"Hello from the news feed MVP"}'
+curl -s "http://127.0.0.1:5002/feed?limit=20" -H "Authorization: Bearer $TOKEN"
 ```
+
+For the next page, pass the returned `next_cursor` as the `cursor` query
+parameter. The API returns `has_more` and `next_cursor` with each page.
 
 ## API contract
 
@@ -70,12 +79,14 @@ curl -s http://127.0.0.1:5002/posts -X POST   -H "Authorization: Bearer $TOKEN" 
 | GET | `/users/<user_id>/following` | List followed accounts |
 | POST | `/posts` | Create a post as the authenticated user |
 | GET | `/posts/<post_id>` | Retrieve a post |
+| GET | `/feed?limit=20&cursor=<cursor>` | Read the caller's and followed accounts' posts in cursor-paginated order |
 | GET | `/health` | Process health check |
 
-All user, follow, and post routes require a valid bearer token.
+All user, follow, post, and feed routes require a valid bearer token.
 Users can only create posts as themselves; follow actions always use the
 authenticated user as the follower. Posts are limited to 2,000 characters and
-bios to 280 characters by default.
+bios to 280 characters by default. Feed page size defaults to 20 and is capped
+by `MAX_PAGE_SIZE` (100 by default).
 
 ## Tests
 
@@ -87,13 +98,15 @@ python -m pytest projects/news-feed/tests -q
 
 The integration suite covers authentication, persistence, profile validation,
 follow/unfollow behavior, self-follow rejection, post creation and retrieval,
-persistence across app instances, and invalid inputs.
+feed visibility, stable cursor pagination, invalid pagination parameters, and
+unauthenticated access.
 
 ## MVP scope and limitations
 
-- Feed generation, cursor pagination, and ranking are not part of this
-  milestone; the current API establishes the persistent social graph and post
-  foundation for those capabilities.
+- Ranking is a deterministic newest-first baseline with post ID as a tie-breaker;
+  it is not a relevance or engagement-ranking system.
+- Cursor pagination is stable for the ordering keys, but it is not a snapshot
+  across concurrent inserts or changes to the follow graph between requests.
 - Edits, deletes, likes, comments, media, and search are out of scope.
 - SQLite is appropriate for this local MVP. A larger deployment would need
   managed relational storage, schema migration tooling, caching, and a
