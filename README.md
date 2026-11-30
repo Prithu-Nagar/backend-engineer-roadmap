@@ -175,9 +175,23 @@ problem-solving.
 
 ## Projects
 
-- 🚧 Task Manager REST API (capstone integration and end-to-end verification remain)
-- 🚧 URL Shortener (learning implementations; redirect/deployment verification remains)
-- 🚧 Expense Tracker (schema and learning modules; integrated API remains)
+The repository contains eight scoped backend portfolio projects. The current
+implementation status and honest MVP boundaries are tracked in
+[`projects/README.md`](projects/README.md) and the
+[portfolio release audit](projects/PORTFOLIO_RELEASE.md).
+
+| Project | Implementation | Status |
+|---|---|---|
+| [Task Manager REST API](projects/task-manager/README.md) | Flask/SQLAlchemy foundation and project modules; full integrated CRUD acceptance remains open | In progress |
+| [URL Shortener](projects/url-shortener/README.md) | Django/DRF canonical path plus FastAPI comparison; Django runtime integration remains open | In progress |
+| [Expense Tracker](projects/expense-tracker/README.md) | SQLite demo and tested persistence/reporting modules; integrated API remains open | In progress |
+| [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval demo, provider adapters, grounded generation and evaluation | In progress — live provider run not verified |
+| [Rate Limiter](projects/rate-limiter/README.md) | In-process and Redis-backed token bucket, Flask middleware and adapter tests | In progress — live Redis not verified |
+| [Notification System](projects/notification-service/README.md) | API/worker workflow, local provider, retries and idempotency | In progress — adapters are in-memory |
+| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | In progress — scoped MVP implementation present; acceptance run pending |
+| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | In progress — scoped MVP implementation present; acceptance run pending |
+
+See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “In progress” does not mean the documented MVP features are absent; it reflects outstanding acceptance evidence or explicitly documented integration gaps.
 
 ---
 

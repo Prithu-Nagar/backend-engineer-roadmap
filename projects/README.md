@@ -1,181 +1,43 @@
-# Projects
+# Backend Projects
 
-This directory contains end-to-end backend projects built throughout the roadmap.
+This directory contains the eight backend portfolio projects built and consolidated
+through the 30-day completion sprint. Each project README is the source of truth
+for its setup, API contract, tests, demo path, architecture and limitations.
 
-The projects are developed incrementally alongside the topics covered in the roadmap.
+## Portfolio status
 
----
+| Project | Status | Scope boundary |
+|---|---|---|
+| [Task Manager REST API](task-manager/README.md) | **In progress** | Database foundation and learning modules exist; full integrated CRUD/ownership acceptance remains open |
+| [URL Shortener](url-shortener/README.md) | **In progress** | Django/DRF and FastAPI artifacts exist; canonical Django runtime/startup and full lifecycle acceptance remain open |
+| [Expense Tracker](expense-tracker/README.md) | **In progress** | Persistence/reporting/worker exercises and SQLite demo exist; integrated API workflows remain open |
+| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **In progress** | Offline retrieval and provider adapters exist; live provider execution is credential-dependent and not verified here |
+| [Rate Limiter](rate-limiter/README.md) | **In progress** | In-process, Redis adapter and Flask middleware exist; live Redis integration is not verified |
+| [Notification System](notification-service/README.md) | **In progress** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory |
+| [Chat Application](chat-application/README.md) | **In progress — scoped MVP implementation present; acceptance run pending** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
+| [News Feed](news-feed/README.md) | **In progress — scoped MVP implementation present; acceptance run pending** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
 
-## Current Project
+All eight projects retain honest `In progress` status: some still have implementation or integration gaps, and the local environment prevented execution of the full acceptance test matrix.
+A missing local dependency during this release audit prevented execution of the
+full test matrix; see [`PORTFOLIO_RELEASE.md`](PORTFOLIO_RELEASE.md).
 
-### Task Manager REST API
+## Project entry points
 
-**Status:** In progress. The Phase 2 Day 3 database foundation now includes an
-application factory, SQLAlchemy models, an Alembic migration, and clean-database
-tests. Authentication, route-level ownership, full CRUD integration, and
-end-to-end verification remain scheduled work.
+| Project | Application / demo | Architecture |
+|---|---|---|
+| Task Manager | [README](task-manager/README.md) | [README architecture](task-manager/README.md) |
+| URL Shortener | [README](url-shortener/README.md) | [Design document](url-shortener/design_document.md) |
+| Expense Tracker | [Demo](expense-tracker/demo.py) | [Architecture](expense-tracker/ARCHITECTURE.md) |
+| RAG / Agent | [Offline demo](rag-agent-prototype/demo.py) | [README architecture](rag-agent-prototype/README.md) |
+| Rate Limiter | [API demo](rate-limiter/api_demo.py) | [Design pseudocode](rate-limiter/design_pseudocode.md) |
+| Notification System | [Local demo](notification-service/demo.py) | [System design](notification-service/notification_system_design.md) |
+| Chat Application | [Flask/WebSocket app](chat-application/app.py) | [Architecture](chat-application/architecture.md) |
+| News Feed | [Flask app](news-feed/app.py) | [Architecture](news-feed/architecture.md) |
 
-The Task Manager REST API is the primary backend project being developed throughout the roadmap.
+## Release artifacts
 
-Instead of creating multiple small projects, the same application evolves over time by incorporating newly learned backend concepts.
-
----
-
-## Current Technology Stack
-
-- Python
-- Flask
-- Django
-- Django REST Framework
-- FastAPI
-- REST APIs
-
----
-
-## Current Features
-
-### Flask Application
-
-- Flask application setup
-- Basic routing
-- JSON responses
-- HTTP methods
-- Route parameters
-- Query parameters
-- Flask Blueprints
-- Request validation
-- Structured logging configuration
-- Basic automated testing
-
-### REST API
-
-The shared roadmap Flask app supports basic task retrieval and creation.
-
-|Method |          Endpoint             |        Purpose      |
-|-------|-------------------------------|---------------------|
-| GET   | `/api/tasks/`                 | Get tasks           |
-| GET   | `/api/tasks/<task_id>`        | Get a specific task |
-| GET   | `/api/tasks/search?query=...` | Search tasks        |
-| POST  | `/api/tasks/`                 | Create a task       |
-
-The general roadmap Flask app exposes the routes listed above. The separate
-Task Manager learning modules include additional service, validation, auth,
-pagination, logging, and testing exercises. The Phase 2 Day 3 database
-foundation is integrated, but the modules are not yet assembled into one
-project-specific application with a verified full CRUD HTTP surface.
-
----
-
-## Flask Routing
-
-Flask routing concepts are also being explored separately as the project architecture evolves.
-
-Current routing concepts include:
-
-- Static routes
-- Dynamic routes
-- Route parameters
-- Query parameters
-- GET endpoints
-- POST endpoints
-- JSON responses
-- Flask Blueprints
-
-The Blueprint is implemented in:
-
-`backend/flask_routing.py`
-
-The main Task Manager application is initialized in:
-
-`backend/app.py`
-
----
-
-## Current Architecture
-
-The project is currently evolving from a simple Flask application toward a more modular backend architecture.
-
-Current structure:
-
-backend/
-```text
-├── app.py
-├── flask_basics.py
-├── flask_routing.py
-├── authentication.py
-├── authorization.py ← NEW
-├── error_handling.py
-├── jwt_authentication.py
-└── request_response.py
-```
-
-The long-term direction is:
-
-```text
-Client
-   ↓
-```
-Flask Application
-```text
-   ↓
-```
-Routes / Blueprints
-```text
-   ↓
-Service Layer
-   ↓
-Database / Models
-
-```
-The database/model foundation is now present; the service and route layers will
-be integrated in the following project milestones.
-
----
-
-Current authentication/authorization concepts:
-
-- JWT authentication
-- Authorization
-- Role-Based Access Control
-- Permissions
-- Resource ownership
-
----
-
-## Testing
-
-Day 15 introduces comprehensive testing for the Task Manager API.
-
-Testing implementation includes:
-
-- pytest-flask integration
-- Fixtures for Flask applications
-- Test client for simulating HTTP requests
-- Authentication and authorization tests
-- Task operation tests
-- Permission and access control tests
-- Test configuration with `conftest.py`
-
-Test files:
-
-- `tests/conftest.py` — Pytest fixtures and configuration
-- `tests/test_tasks.py` — Task CRUD operations and filtering tests
-- `tests/test_auth.py` — Authentication, authorization, and token tests
-
-The tests serve as both verification and documentation of API behavior.
-
----
-
-### Day 18
-
-The Task Manager now includes:
-
-- Standardized API error responses
-- Error codes
-- Consistent HTTP status handling
-- Generator-based task processing
-- Lazy task pipelines
-- Generator-based filtering
+- [Portfolio release audit and CI evidence](PORTFOLIO_RELEASE.md)
+- [Resume bullets and project explanation pack](RESUME_PACK.md)
 
 ---
 
@@ -217,22 +79,6 @@ Added:
 The DRF layer provides list/create and detail endpoints for active short URLs.
 Serializers define the API representation while generic DRF views handle the
 request/response flow.
-
----
-
-## Project Completion Matrix
-
-| Project | What exists in this repository | Accurate status |
-|---|---|---|
-| Task Manager | Flask application factory, SQLAlchemy user/task models, Alembic migration, project learning modules, and isolated database tests | **In progress** — database foundation is integrated; authentication, route-level ownership, CRUD workflows, and end-to-end verification remain |
-| URL Shortener | Django model/migrations/DRF layer and a separate FastAPI comparison app | Learning implementation; verify redirect, runtime, and deployment before claiming completion |
-| Expense Tracker | SQL schema and separate CRUD, caching, async, reliability, and observability exercises | Learning modules; no single integrated API application is documented here |
-| Blog API | No project implementation directory in this archive | Not implemented |
-| Chat Application | Flask/Flask-Sock API with authenticated rooms, SQLite message history, cursor pagination, WebSocket broadcast, and retry idempotency | **In progress** — runnable single-process MVP and focused integration tests are present; final acceptance remains pending a successful dependency-installed test run |
-
-The Task Manager and URL Shortener READMEs contain their own acceptance and
-verification notes. Do not mark a project complete solely because its topic
-was studied elsewhere in the roadmap.
 
 ---
 

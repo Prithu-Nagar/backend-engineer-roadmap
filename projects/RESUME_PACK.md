@@ -1,0 +1,65 @@
+# Backend Engineer Resume Pack
+
+Use only claims supported by the repository. Keep project status and limitations visible; do not add unmeasured throughput, latency, coverage, user, or scale metrics.
+
+## Resume bullets
+
+### News Feed API — scoped MVP implementation
+
+- Built an authenticated Flask news-feed API with SQLite persistence for users, follow relationships and posts; enforced ownership and follow authorization.
+- Implemented cursor-based feed pagination with deterministic newest-first ordering and stable post-ID tie-breaking, plus focused integration tests.
+
+### Chat Application — scoped MVP implementation
+
+- Developed a Flask and WebSocket chat MVP with authenticated room membership, SQLite-persisted message history and room-scoped live message delivery.
+- Added reconnect-safe client message identifiers so retries return the original persisted message without duplicating room broadcasts.
+
+### Rate Limiter — implementation present; live Redis verification pending
+
+- Implemented a thread-safe token-bucket limiter with injectable time, per-key quotas, retry metadata and Flask middleware response headers.
+- Added an atomic Redis Lua-backed variant and adapter tests for shared state, TTL behavior and concurrent decisions; live Redis integration remains unverified.
+
+### Notification System — implementation present; in-memory MVP
+
+- Built a notification API and worker abstraction with provider adapters, bounded exponential retries, delivery status and idempotency-key handling.
+- Added deterministic tests for duplicate requests, transient/permanent provider failures and delivery outcomes; the current queue and provider are local in-memory demo adapters.
+
+### RAG / Agent Prototype — provider execution pending
+
+- Implemented document ingestion, metadata-aware chunking, embedding and retrieval interfaces, grounded answer generation with source allow-list checks, explicit abstention and a bounded tool registry.
+- Added deterministic retrieval evaluation (Precision@K, Recall@K and MRR) and offline tests; live OpenAI calls require credentials and were not run during this release audit.
+
+### Task Manager / URL Shortener / Expense Tracker
+
+These projects have useful foundations and learning modules, but their own READMEs identify integrated acceptance gaps. Do not present them as completed end-to-end portfolio applications until those gaps are closed.
+
+## 90-second project explanation
+
+“I built a set of backend portfolio MVPs focused on correctness at the API, persistence and workflow boundaries. The News Feed uses authenticated users, follow relationships and posts, then serves a deterministic cursor-paginated feed from SQLite. The Chat MVP combines authenticated room membership, persistent message history and WebSocket delivery; stable client message IDs make reconnect retries idempotent within the single-process design.
+
+I also implemented reusable backend patterns: a token-bucket rate limiter with an atomic Redis adapter, and a notification workflow with retries, idempotency and delivery state. For the RAG prototype, I separated ingestion, retrieval, generation and tool execution, with source validation and abstention when evidence is insufficient.
+
+I kept the scope honest: local MVPs are not distributed production systems, the notification adapters are in-memory, and live Redis/OpenAI integrations need separate environment-backed verification. The Task Manager, URL Shortener and Expense Tracker remain in progress rather than being described as finished.”
+
+## Technical deep-dive prompts
+
+| Project | Explain this trade-off |
+|---|---|
+| News Feed | Why use `(created_at, id)` cursor ordering instead of OFFSET pagination? Explain tie-breaking and why it is not a snapshot across requests. |
+| Chat Application | Why persist before broadcasting? Explain retry idempotency and why a process-local WebSocket registry does not scale across workers. |
+| Rate Limiter | Explain token refill math, atomic Redis Lua execution, TTL choice, and fail-open versus fail-closed behavior. |
+| Notification System | Explain at-least-once delivery, idempotency keys, retry classification and why in-memory queues lose work on restart. |
+| RAG / Agent | Explain chunk metadata, retrieval evaluation, source allow-listing, abstention and why deterministic hashing is not semantic embedding. |
+| Task Manager | Explain transaction boundaries, ownership checks, migrations and the remaining end-to-end integration gap. |
+| URL Shortener | Explain collision handling, redirect/expiry behavior and why a FastAPI comparison is not the canonical Django runtime. |
+| Expense Tracker | Explain Decimal money handling, transaction ownership, aggregation and the difference between a CLI demo and an integrated API. |
+
+## Evidence links
+
+- [Portfolio status and audit](PORTFOLIO_RELEASE.md)
+- [All project entry points](README.md)
+- [News Feed README](news-feed/README.md)
+- [Chat Application README](chat-application/README.md)
+- [Rate Limiter README](rate-limiter/README.md)
+- [Notification System README](notification-service/README.md)
+- [RAG / Agent README](rag-agent-prototype/README.md)

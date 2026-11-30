@@ -41,6 +41,18 @@ jobs:
       - name: Run News Feed tests with coverage
         run: pytest --cov=projects/news-feed --cov-report=term-missing --cov-report=xml:coverage-news-feed.xml -q projects/news-feed/tests
 
+      - name: Run RAG / Agent tests
+        run: pytest -q projects/rag-agent-prototype
+
+      - name: Run Rate Limiter tests
+        run: pytest -q projects/rate-limiter/tests
+
+      - name: Run Notification System tests
+        run: pytest -q projects/notification-service/tests
+
+      - name: Run Chat Application tests
+        run: pytest -q projects/chat-application/tests
+
   docker-build:
     name: Build Docker image
     runs-on: ubuntu-latest
