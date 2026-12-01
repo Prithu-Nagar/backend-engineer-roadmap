@@ -27,3 +27,20 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+# Environment-specific configuration (keep safe templates such as .env.example)
+.env.*
+!.env.example
+
+# Local SQLite databases and journal/WAL sidecar files across all projects
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.sqlite-shm
+*.sqlite-wal
+
+# Coverage reports emitted by local and CI commands
+coverage.xml
+coverage*.xml

@@ -6,46 +6,61 @@ This audit reviews the eight project areas against the Phase 2 completion criter
 
 ## Final project assessment
 
-| Project | Evidence present in repository | Remaining gap / honest status |
+| Project | Evidence present in repository | Day 1 gap / honest status |
 |---|---|---|
-| Task Manager | Flask app factory, SQLAlchemy models, Alembic migration, auth/CRUD modules, project tests and Dockerfile | README identifies full integrated update/delete CRUD, pagination acceptance and fresh-environment acceptance as open. **In progress** |
-| URL Shortener | Django model/migration/DRF modules, FastAPI comparison, Docker files and tests for creation/redirect/throttling | README documents missing Django project settings/entry point and unverified canonical startup. **In progress** |
-| Expense Tracker | SQLAlchemy CRUD/reporting/aggregation modules, async processing, failure tests, SQLite demo and Compose file | README documents that the CLI/demo path is not a fully integrated API application. **In progress** |
-| RAG / Agent | Ingestion/chunking, embedding and vector-store interfaces, local hashing adapter, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases and tests | Offline mode is not semantic retrieval and skips live answer generation; provider calls need credentials and were not executed. **In progress** |
-| Rate Limiter | Injectable-clock token bucket, atomic Redis Lua implementation, Flask middleware, API demo and deterministic adapter/concurrency tests | Redis tests use an in-memory test double; no live Redis integration was available. **In progress** |
-| Notification System | Flask API, enqueue/worker abstraction, local provider, retry/backoff, idempotency and delivery status tests/demo | Queue, state and provider are in-memory; no durable broker or external delivery provider. **In progress** |
-| Chat Application | Authenticated room membership, SQLite-persisted messages, history endpoint, WebSocket send/broadcast and reconnect-safe client message IDs; integration test module and demo | Scoped local single-process MVP; no distributed socket registry or multi-instance delivery guarantee. **In progress — scoped MVP implementation present; acceptance test run blocked in this audit environment** |
-| News Feed | Authenticated registration/login, follow graph, post creation/retrieval, SQLite persistence, cursor pagination and deterministic newest-first ordering; integration tests and demo | Scoped local MVP; no snapshot pagination, engagement ranking or distributed feed fan-out. **In progress — scoped MVP implementation present; acceptance test run blocked in this audit environment** |
+| Task Manager | Flask application factory, SQLAlchemy models, root Alembic migrations, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Integrated API functionality is present; the project README had stale statements that update/delete CRUD and pagination were still future work. Independent clean-environment setup and demo acceptance remain. **In progress** |
+| URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | README contained stale claims that settings/entry point and redirect lifecycle were absent. Clean independent migration/server acceptance remains. **In progress** |
+| Expense Tracker | SQLAlchemy CRUD/models, owner-scoped categories and budgets, reporting, background aggregation, async worker, failure tests, SQLite CLI demo and Compose file | The implemented product path is a persistent CLI/worker demonstration, not an integrated HTTP API. Its README's opening summary is stale and needs a Day 3 documentation pass. **In progress** |
+| RAG / Agent | Ingestion/chunking, deterministic local feature-hashing retrieval, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases, offline demo and tests | Offline retrieval/evaluation is testable without credentials; offline demo does not generate an answer. Live embeddings/generation require credentials and were not exercised. **In progress** |
+| Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | Local deterministic tests pass. Redis adapter tests use an in-memory test double; live Redis integration remains unverified. **In progress** |
+| Notification System | Flask API, enqueue/worker abstraction, local provider, retry/backoff, idempotency, delivery status, deterministic demo and tests | Queue, notification state and provider are in-memory; no durable broker or external delivery provider is implemented. **In progress** |
+| Chat Application | Authenticated room membership, SQLite-persisted messages/history, room-scoped WebSocket delivery, reconnect-safe client message IDs, integration tests and demo | Scoped local single-process MVP; no cross-process socket registry or multi-instance delivery. Hosted CI ran its suite; independent README-based setup/demo acceptance remains. **In progress** |
+| News Feed | Authenticated registration/login, follow graph, post creation/retrieval, SQLite persistence, deterministic newest-first cursor pagination, integration tests and demo | Scoped local MVP; no snapshot pagination, engagement ranking or distributed feed fan-out. Hosted CI ran its suite; independent README-based setup/demo acceptance remains. **In progress** |
 
+The eight projects are intentionally not promoted to `Completed` on Day 1: source and test presence, plus a green CI run, do not establish that every project can be independently installed, configured, started, tested, and demonstrated using only its README. The project-specific README completion work is sequenced across Days 2–5.
 ## CI configuration and evidence
 
-The repository contains `.github/workflows/ci.yml` with push and pull-request triggers. The workflow provisions Python 3.12, installs the pinned requirements, Ruff and pip-audit, scans dependencies, runs Ruff, executes the Task Manager, URL Shortener, Expense Tracker and News Feed suites, and builds the Task Manager and Expense Tracker Docker images.
+The default branch is `main`. The latest visible default-branch commit at the Day 1 baseline is `520d71226a8657b8e9c3d03512b45fca123f319d` (`chore(Ph2-Day-30): Finalize backend portfolio release and acceptance audit`).
 
-The release update extends the workflow test matrix to include RAG / Agent, Rate Limiter, Notification System and Chat Application tests. This closes the previous workflow-coverage gap for those project test directories.
+The latest hosted GitHub Actions run is [CI #90](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/46355299033), triggered by that commit on November 30, 2026. The run completed with **Success**: the `Lint and test` job completed in 58 seconds and the `Build Docker image` job completed in 31 seconds. The workflow provisions Python 3.12, installs the pinned requirements plus Ruff and pip-audit, runs the dependency audit and Ruff, executes all eight project test directories, and builds the Task Manager and Expense Tracker Docker images.
 
-**Verification boundary:** the workflow file was inspected and updated locally; a GitHub Actions run cannot be triggered or observed from this archive review. Therefore CI is configured, but a green hosted CI run is not claimed.
-
+The run page displayed two non-failing deprecation warnings: `actions/checkout@v4` and `actions/setup-python@v5` target Node.js 20 and were forced to run on Node.js 24. No job failure was reported. Hosted CI success is verified from the run page; it is not a substitute for the Day 2–7 clean-environment independent-project walkthroughs.
 ## Local checks attempted
 
-| Check | Result | Evidence / limitation |
-|---|---|---|
-| Full project test collection: `python -m pytest -q projects` | **Blocked** | Collection stopped with missing `flask` and `django` packages; 3 tests/modules were skipped before interruption |
-| Ruff: `python -m ruff check . --exclude .git --exclude .pytest_cache` | **Not run** | Ruff is not installed in the provided execution environment |
-| Dependency audit: `python -m pip_audit -r python/requirements.txt` | **Not run** | pip-audit is not installed in the provided execution environment |
-| Docker image builds | **Not run** | Docker availability was not established in this environment |
-| Live Redis / OpenAI provider checks | **Not run** | No live service credentials/runtime were supplied |
-| Source and repository hygiene review | **Completed** | Reviewed project structure, READMEs, CI workflow, tests and archive contents; generated caches were excluded from this release ZIP |
-| Python syntax compilation | **Completed** | Run against repository Python sources; no syntax errors were reported |
-| Markdown relative-link scan | **Completed** | Root and project Markdown relative targets were checked |
+The archive was inspected in a Python 3.13.5 environment. Installing the pinned dependency set was attempted with `python -m pip install -r python/requirements.txt`, but package-index DNS/network access was unavailable. The following are the actual independent project test commands and outcomes from this environment:
 
-The missing packages and tools are environment limitations, not passing test results. Install `python/requirements.txt`, Ruff and pip-audit in a clean Python 3.12 environment and run the workflow commands before treating the release as fully accepted.
+| Project / check | Result | Evidence / limitation |
+|---|---|---|
+| Task Manager: `python -m pytest -q projects/task-manager/tests` | **Blocked** | Three test modules failed collection because `flask` is not installed. |
+| URL Shortener: `python -m pytest -q projects/url-shortener/tests` | **Blocked** | Test configuration failed to import `django`. |
+| Expense Tracker: `python -m pytest -q projects/expense-tracker/tests` | **Passed** | 16 passed. |
+| RAG / Agent: `python -m pytest -q projects/rag-agent-prototype` | **Passed** | 33 passed. |
+| Rate Limiter: `python -m pytest -q projects/rate-limiter/tests` | **Passed with skip** | 24 passed, 1 skipped. |
+| Notification System: `python -m pytest -q projects/notification-service/tests` | **Passed with skip** | 8 passed, 1 skipped. |
+| Chat Application: `python -m pytest -q projects/chat-application/tests` | **Blocked** | Test collection failed because `simple_websocket` is not installed. |
+| News Feed: `python -m pytest -q projects/news-feed/tests` | **Skipped** | One module skipped because Flask is unavailable; pytest returned exit code 5 (no tests collected). |
+| Expense Tracker CLI demo | **Passed** | `DATABASE_URL=sqlite:////tmp/phase21-expense-day1.db PYTHONPATH=projects/expense-tracker python projects/expense-tracker/demo.py` printed the persisted `Demo: 24.50` category total. |
+| RAG offline demo | **Passed** | `python projects/rag-agent-prototype/demo.py` loaded local documents and printed attributed retrieval results; it correctly did not claim to generate an answer. |
+| Rate Limiter demo | **Passed** | `python projects/rate-limiter/demo.py` showed three allowed requests, a rejected request, and a refill/allow decision. |
+| Notification demo | **Passed** | `python projects/notification-service/demo.py` demonstrated duplicate suppression, retry, and final local `sent` status. |
+| Python syntax compilation | **Passed** | `compileall` completed over the repository Python sources under Python 3.13.5. |
+| Markdown relative-link scan | **Passed** | 202 Markdown files and 66 local relative links scanned; zero missing relative link targets. |
+| Phase 1 structure audit | **Passed for presence/navigation** | Root README contains all 90 day headings; DSA, LeetCode, Python, Backend, SQL, System Design and GenAI directories contain learning artifacts. Content correctness remains subject to the roadmap's original day requirements. |
+| Ruff: `python -m ruff check . --exclude .git --exclude .pytest_cache` | **Not run locally** | Ruff is not installed and cannot be installed because network access is unavailable. |
+| Dependency audit: `python -m pip_audit -r python/requirements.txt` | **Not run locally** | pip-audit is not installed and cannot be installed because network access is unavailable. Hosted CI #90 succeeded. |
+| Docker image builds / Compose | **Not run locally** | Docker CLI is not installed in this environment. Hosted CI #90 Docker build job succeeded for the configured Task Manager and Expense Tracker images. |
+| Live Redis / OpenAI provider checks | **Not run** | No live service/credentials were supplied; these are optional external integration paths. |
+
+Local test collection failures are environment dependency blockers, not evidence of application test failures. Conversely, hosted CI success does not prove independent project setup or live external integrations.
 
 ## Repository hygiene findings
 
-- `.gitignore` already excludes Python bytecode, virtual environments, pytest and Ruff caches, coverage output, build artifacts and local IDE files.
-- The supplied archive contained generated `.pytest_cache`, `__pycache__`, `.pyc` and `.coverage` artifacts. They were omitted from this deliverable; remove any such files from the working tree before committing if they are tracked by Git.
-- The CI workflow existed, but did not execute the RAG, Rate Limiter, Notification System or Chat Application test directories. The workflow now includes those suites.
-- The root README and project index previously described only the early Task Manager / URL Shortener / Expense Tracker state. They now link all eight projects and report their current scoped status.
+- `.gitignore` excludes Python bytecode, virtual environments, pytest/Ruff caches, coverage output, build artifacts and local IDE files.
+- The supplied ZIP contains generated `__pycache__`/`.pyc`, `.pytest_cache` and `.coverage` artifacts (436 bytecode/cache entries, 8 test/lint-cache entries and one coverage file). No `.env` or local SQLite/database files were found in the archive. The archive does not preserve Git's tracked/untracked distinction, so it cannot prove whether any ignored artifact was committed; none of these generated files belongs in a Day 1 deliverable or future commit.
+- The workflow includes all eight project test directories, plus Ruff, pip-audit and the configured Docker builds. The latest hosted run is green (see CI #90 above).
+- Root and project README status tables now describe the implemented Task Manager and URL Shortener functionality accurately while retaining `In progress` until independent setup/demo acceptance is completed. Chat and News Feed wording no longer incorrectly says their tests have not run; hosted CI #90 executed the suites.
+- Phase 1 structure is present: 90 day headings and the expected DSA, LeetCode, Python, Backend, SQL, System Design and GenAI folders were found. The Markdown relative-link scan found no missing local targets.
+- The uploaded archive does not contain `.git`; the exact default-branch commit is therefore taken from the public GitHub repository and cannot be cryptographically compared byte-for-byte with the ZIP in this environment.
 
 ## Architecture and demo map
 
@@ -60,4 +75,4 @@ The missing packages and tools are environment limitations, not passing test res
 
 ## Acceptance decision
 
-The repository has a coherent index, architecture/demo map, expanded CI test matrix, and an evidence-based resume pack. It is **not a fully verified portfolio release yet**: three earlier projects remain explicitly in progress, live integrations were not exercised, and the full local test/lint/security checks were blocked by missing tools/dependencies. Do not describe the entire portfolio as production-ready or all eight projects as complete.
+**Day 1 baseline: NOT READY for final portfolio release.** The default-branch CI run is green and the repository contains the expected Phase 1 structure and all eight Phase 2 project directories. However, Day 1 has not established README-only independent install/configure/database/start/test/demo acceptance for all projects. Local execution of three project test suites was blocked by unavailable dependencies and the News Feed suite was skipped because Flask was unavailable; the four runnable suites produced 81 passes and 2 skips combined. Several project READMEs still need targeted completion during their assigned sprint days, and live Redis/OpenAI integrations remain unverified. These are documented follow-up items, not claims that the hosted CI run failed.

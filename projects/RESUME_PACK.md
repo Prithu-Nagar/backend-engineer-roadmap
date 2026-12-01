@@ -31,7 +31,13 @@ Use only claims supported by the repository. Keep project status and limitations
 
 ### Task Manager / URL Shortener / Expense Tracker
 
-These projects have useful foundations and learning modules, but their own READMEs identify integrated acceptance gaps. Do not present them as completed end-to-end portfolio applications until those gaps are closed.
+The Task Manager has integrated authenticated CRUD, filtering, sorting,
+pagination, migration-backed persistence, and API tests. The URL Shortener has
+its own Django/DRF settings and entry point, migrations, persistent URL creation,
+redirect/expiry handling, analytics, and throttling tests. The Expense Tracker
+has persistent CRUD/reporting modules and a repeatable SQLite CLI/worker demo,
+but no integrated HTTP API. Keep all three marked in progress until independent
+clean-environment setup and README-based end-to-end acceptance is complete.
 
 ## 90-second project explanation
 
@@ -39,7 +45,7 @@ These projects have useful foundations and learning modules, but their own READM
 
 I also implemented reusable backend patterns: a token-bucket rate limiter with an atomic Redis adapter, and a notification workflow with retries, idempotency and delivery state. For the RAG prototype, I separated ingestion, retrieval, generation and tool execution, with source validation and abstention when evidence is insufficient.
 
-I kept the scope honest: local MVPs are not distributed production systems, the notification adapters are in-memory, and live Redis/OpenAI integrations need separate environment-backed verification. The Task Manager, URL Shortener and Expense Tracker remain in progress rather than being described as finished.”
+I kept the scope honest: local MVPs are not distributed production systems, the notification adapters are in-memory, and live Redis/OpenAI integrations need separate environment-backed verification. The Task Manager and URL Shortener have integrated core API paths, while the Expense Tracker is a persistent CLI/demo workflow rather than an HTTP API. All three remain in progress until independent setup and demo acceptance is verified.”
 
 ## Technical deep-dive prompts
 
@@ -50,8 +56,8 @@ I kept the scope honest: local MVPs are not distributed production systems, the 
 | Rate Limiter | Explain token refill math, atomic Redis Lua execution, TTL choice, and fail-open versus fail-closed behavior. |
 | Notification System | Explain at-least-once delivery, idempotency keys, retry classification and why in-memory queues lose work on restart. |
 | RAG / Agent | Explain chunk metadata, retrieval evaluation, source allow-listing, abstention and why deterministic hashing is not semantic embedding. |
-| Task Manager | Explain transaction boundaries, ownership checks, migrations and the remaining end-to-end integration gap. |
-| URL Shortener | Explain collision handling, redirect/expiry behavior and why a FastAPI comparison is not the canonical Django runtime. |
+| Task Manager | Explain transaction boundaries, ownership checks, migrations, integrated CRUD, filtering and pagination, plus independent setup acceptance still to verify. |
+| URL Shortener | Explain collision handling, Django/DRF ownership, migrations, redirect/expiry behavior, throttling, and why FastAPI remains a separate in-memory comparison. |
 | Expense Tracker | Explain Decimal money handling, transaction ownership, aggregation and the difference between a CLI demo and an integrated API. |
 
 ## Evidence links

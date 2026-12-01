@@ -27,7 +27,7 @@ example and will not receive a second full feature implementation.
 | Validation | Serializer plus reusable URL validation helper | Pydantic request model |
 | Identity and ownership | Optional user relation, authenticated ViewSet, and owner permission are present | No authentication or ownership boundary |
 | Automated API tests | Django/DRF creation and redirect lifecycle tests are present; execution still requires the declared dependencies | Existing FastAPI `TestClient` suite is retained |
-| Runtime integration | Django settings/project entry point are not present in this project folder, so end-to-end startup is not yet verified | The standalone FastAPI app can be exercised by its existing tests |
+| Runtime integration | Project-local `settings.py`, `manage.py`, and `wsgi.py` are present; clean local migration/server startup still needs independent verification | The standalone FastAPI app can be exercised by its comparison tests |
 
 ### Why Django/DRF is canonical
 
@@ -50,12 +50,12 @@ service and must not be described as one.
 
 ### Implementation boundary and known gaps
 
-This is a framework-selection decision, not a claim that the URL Shortener MVP
-is complete. The Django/DRF project still needs a verified Django settings and
-application entry point, clean migration execution, persistent integration
-tests, and the actual redirect/expiry/analytics workflows. These are follow-on
-implementation tasks; the existing FastAPI comparison code and tests are
-preserved unchanged.
+This is a framework-selection decision, not a claim that independent project
+acceptance is complete. The project now includes its own Django settings,
+management entry point, WSGI entry point, migrations, persistent creation and
+redirect/expiry/analytics handlers, and focused Django/DRF tests. A clean local
+migration/server walkthrough remains to be verified in the target environment;
+the FastAPI comparison code and tests are preserved unchanged.
 
 ## Goal
 

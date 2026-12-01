@@ -8,18 +8,20 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 
 | Project | Status | Scope boundary |
 |---|---|---|
-| [Task Manager REST API](task-manager/README.md) | **In progress** | Database foundation and learning modules exist; full integrated CRUD/ownership acceptance remains open |
-| [URL Shortener](url-shortener/README.md) | **In progress** | Django/DRF and FastAPI artifacts exist; canonical Django runtime/startup and full lifecycle acceptance remain open |
-| [Expense Tracker](expense-tracker/README.md) | **In progress** | Persistence/reporting/worker exercises and SQLite demo exist; integrated API workflows remain open |
+| [Task Manager REST API](task-manager/README.md) | **In progress** | Integrated authenticated CRUD, filtering, pagination, migrations and tests are present; independent setup/demo acceptance remains |
+| [URL Shortener](url-shortener/README.md) | **In progress** | Canonical Django/DRF settings, entry point, migrations and redirect lifecycle are present; clean independent startup acceptance remains |
+| [Expense Tracker](expense-tracker/README.md) | **In progress** | Persistent CRUD/reporting, worker tests and SQLite CLI demo exist; no integrated HTTP API is claimed |
 | [RAG / Agent Prototype](rag-agent-prototype/README.md) | **In progress** | Offline retrieval and provider adapters exist; live provider execution is credential-dependent and not verified here |
 | [Rate Limiter](rate-limiter/README.md) | **In progress** | In-process, Redis adapter and Flask middleware exist; live Redis integration is not verified |
 | [Notification System](notification-service/README.md) | **In progress** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory |
-| [Chat Application](chat-application/README.md) | **In progress — scoped MVP implementation present; acceptance run pending** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
-| [News Feed](news-feed/README.md) | **In progress — scoped MVP implementation present; acceptance run pending** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
+| [Chat Application](chat-application/README.md) | **In progress — scoped single-process MVP; independent setup/demo acceptance remains** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
+| [News Feed](news-feed/README.md) | **In progress — scoped MVP; independent setup/demo acceptance remains** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
 
-All eight projects retain honest `In progress` status: some still have implementation or integration gaps, and the local environment prevented execution of the full acceptance test matrix.
-A missing local dependency during this release audit prevented execution of the
-full test matrix; see [`PORTFOLIO_RELEASE.md`](PORTFOLIO_RELEASE.md).
+All eight projects retain `In progress` status because the independent README-based
+setup, configuration, database, startup, test, and demo acceptance has not yet
+been completed for every project. The latest hosted CI run passed; local
+verification limits and project-specific gaps are recorded in
+[`PORTFOLIO_RELEASE.md`](PORTFOLIO_RELEASE.md).
 
 ## Project entry points
 

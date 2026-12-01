@@ -51,12 +51,14 @@ The project demonstrates authorization rules for:
 - Update task
 - Delete task
 
-Update/delete behavior is represented in the service and test learning artifacts.
-The Phase 2 Day 3 database foundation is persistent and migration-backed.
-Phase 2 Day 4 integrates registration, login, JWT validation, authenticated
-task creation/listing/detail retrieval, and task ownership into the Flask app.
-Full update/delete CRUD, expanded validation, and pagination acceptance remain
-separate project milestones.
+The integrated Flask application provides the complete authenticated task
+lifecycle, including create, list, detail, partial update, and delete. The
+Phase 2 Day 3 database foundation is persistent and migration-backed; Phase 2
+Day 4 adds registration, login, JWT validation, and owner-aware access; Phase 2
+Day 5 integrates CRUD, request validation, filtering, sorting, and pagination.
+The project-specific tests cover these integrated routes. Independent
+clean-environment setup and README-based end-to-end acceptance remain to be
+verified.
 
 Authentication verifies the identity of the user.
 
@@ -590,9 +592,11 @@ role, and task owner columns, so this milestone requires no schema migration.
 
 ## Remaining Work
 
-- Complete task update/delete CRUD and broader filtering/pagination acceptance.
+- Complete independent clean-environment setup and README-based end-to-end
+  acceptance, including migration and API demo verification.
 - Add token refresh/revocation only if the later project scope requires it.
-- Complete API documentation and fresh-environment acceptance.
+- Continue improving API documentation without changing the implemented CRUD,
+  validation, filtering, sorting, and pagination contract.
 
 The project will continue evolving as new backend, system-design, SQL, and Python concepts are introduced throughout the roadmap.
 

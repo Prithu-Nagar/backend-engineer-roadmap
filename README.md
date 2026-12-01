@@ -182,16 +182,16 @@ implementation status and honest MVP boundaries are tracked in
 
 | Project | Implementation | Status |
 |---|---|---|
-| [Task Manager REST API](projects/task-manager/README.md) | Flask/SQLAlchemy foundation and project modules; full integrated CRUD acceptance remains open | In progress |
-| [URL Shortener](projects/url-shortener/README.md) | Django/DRF canonical path plus FastAPI comparison; Django runtime integration remains open | In progress |
-| [Expense Tracker](projects/expense-tracker/README.md) | SQLite demo and tested persistence/reporting modules; integrated API remains open | In progress |
+| [Task Manager REST API](projects/task-manager/README.md) | Integrated authenticated CRUD, filtering, pagination, migrations and API tests; independent setup/demo acceptance remains | In progress |
+| [URL Shortener](projects/url-shortener/README.md) | Django/DRF settings, entry point, migrations, creation/redirect lifecycle and throttling tests; clean independent startup acceptance remains | In progress |
+| [Expense Tracker](projects/expense-tracker/README.md) | Persistent CRUD/reporting, in-process aggregation worker and SQLite CLI demo; no integrated HTTP API is claimed | In progress |
 | [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval demo, provider adapters, grounded generation and evaluation | In progress — live provider run not verified |
 | [Rate Limiter](projects/rate-limiter/README.md) | In-process and Redis-backed token bucket, Flask middleware and adapter tests | In progress — live Redis not verified |
 | [Notification System](projects/notification-service/README.md) | API/worker workflow, local provider, retries and idempotency | In progress — adapters are in-memory |
-| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | In progress — scoped MVP implementation present; acceptance run pending |
-| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | In progress — scoped MVP implementation present; acceptance run pending |
+| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | In progress — scoped single-process MVP; independent setup/demo acceptance remains |
+| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | In progress — scoped MVP; independent setup/demo acceptance remains |
 
-See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “In progress” does not mean the documented MVP features are absent; it reflects outstanding acceptance evidence or explicitly documented integration gaps.
+See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “In progress” does not mean the documented MVP features are absent; it reflects outstanding independent setup/demo acceptance or explicitly documented integration gaps. The latest hosted CI run is recorded in the [portfolio release audit](projects/PORTFOLIO_RELEASE.md).
 
 ---
 
@@ -3951,10 +3951,13 @@ this repository. The topic checkmarks above mean that the topic has learning
 material or a practical exercise in the repository; they do **not** mean that
 every technology has been deployed as a production service.
 
-The remaining work is primarily portfolio engineering: integrate and verify
-the Task Manager, complete the URL Shortener redirect/runtime path, and decide
-whether the Expense Tracker should become a standalone end-to-end application.
-Blog API and Chat Application are not completed projects and are intentionally
-not marked complete. See [projects/README.md](projects/README.md) for the
-current project status and the distinction between completed learning topics
-and unfinished project implementation.
+The remaining work is evidence-driven independent setup, configuration,
+database, test, and demo acceptance across the eight scoped MVPs. The Task
+Manager now has integrated authenticated CRUD and pagination; the URL
+Shortener has a canonical Django/DRF runtime and redirect lifecycle; and the
+Expense Tracker is intentionally documented as a persistent CLI/demo workflow,
+not an HTTP API. The RAG, Rate Limiter, Notification, Chat, and News Feed
+projects retain their documented offline, in-memory, or single-process
+boundaries. See [projects/README.md](projects/README.md) for current project
+status and the distinction between completed learning topics and portfolio
+acceptance still to be verified.
