@@ -182,8 +182,8 @@ implementation status and honest MVP boundaries are tracked in
 
 | Project | Implementation | Status |
 |---|---|---|
-| [Task Manager REST API](projects/task-manager/README.md) | Integrated authenticated CRUD, filtering, pagination, migrations and API tests; independent setup/demo acceptance remains | In progress |
-| [URL Shortener](projects/url-shortener/README.md) | Django/DRF settings, entry point, migrations, creation/redirect lifecycle and throttling tests; clean independent startup acceptance remains | In progress |
+| [Task Manager REST API](projects/task-manager/README.md) | Integrated authenticated CRUD, filtering, pagination, project-local migrations and API tests; local dependency installation and README-based acceptance remain unverified | In progress |
+| [URL Shortener](projects/url-shortener/README.md) | Django/DRF settings, entry point, project-local migrations, creation/redirect lifecycle and throttling tests; local dependency installation and README-based acceptance remain unverified | In progress |
 | [Expense Tracker](projects/expense-tracker/README.md) | Persistent CRUD/reporting, in-process aggregation worker and SQLite CLI demo; no integrated HTTP API is claimed | In progress |
 | [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval demo, provider adapters, grounded generation and evaluation | In progress — live provider run not verified |
 | [Rate Limiter](projects/rate-limiter/README.md) | In-process and Redis-backed token bucket, Flask middleware and adapter tests | In progress — live Redis not verified |

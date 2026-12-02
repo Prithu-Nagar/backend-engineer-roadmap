@@ -8,8 +8,8 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 
 | Project | Status | Scope boundary |
 |---|---|---|
-| [Task Manager REST API](task-manager/README.md) | **In progress** | Integrated authenticated CRUD, filtering, pagination, migrations and tests are present; independent setup/demo acceptance remains |
-| [URL Shortener](url-shortener/README.md) | **In progress** | Canonical Django/DRF settings, entry point, migrations and redirect lifecycle are present; clean independent startup acceptance remains |
+| [Task Manager REST API](task-manager/README.md) | **In progress** | Integrated authenticated CRUD, filtering, pagination, and Task Manager-only migrations are present; local dependency installation and README-based setup/demo acceptance remain unverified |
+| [URL Shortener](url-shortener/README.md) | **In progress** | Canonical Django/DRF settings, entry point, project-local migrations and redirect lifecycle are documented; local dependency installation and README-based startup/demo acceptance remain unverified |
 | [Expense Tracker](expense-tracker/README.md) | **In progress** | Persistent CRUD/reporting, worker tests and SQLite CLI demo exist; no integrated HTTP API is claimed |
 | [RAG / Agent Prototype](rag-agent-prototype/README.md) | **In progress** | Offline retrieval and provider adapters exist; live provider execution is credential-dependent and not verified here |
 | [Rate Limiter](rate-limiter/README.md) | **In progress** | In-process, Redis adapter and Flask middleware exist; live Redis integration is not verified |

@@ -36,8 +36,10 @@ def test_clean_database_initialization_creates_expected_tables(app):
     assert set(inspector.get_table_names()) == {"users", "tasks"}
 
 
-def test_migration_initializes_a_clean_database():
-    application = create_app(TestingConfig)
+def test_migration_initializes_only_the_task_manager_schema():
+    from manage import TaskManagerTestingConfig, create_task_manager_app
+
+    application = create_task_manager_app(TaskManagerTestingConfig)
     result = application.test_cli_runner().invoke(args=["db", "upgrade"])
 
     assert result.exit_code == 0, result.output
@@ -47,9 +49,6 @@ def test_migration_initializes_a_clean_database():
             inspector = inspect(db.engine)
             assert set(inspector.get_table_names()) == {
                 "alembic_version",
-                "expense_categories",
-                "expense_budgets",
-                "expenses",
                 "tasks",
                 "users",
             }
@@ -65,19 +64,9 @@ def test_migration_initializes_a_clean_database():
                 foreign_key["name"] == "tasks_user_fk"
                 for foreign_key in inspector.get_foreign_keys("tasks")
             )
-            assert {
-                index["name"]
-                for index in inspector.get_indexes("expenses")
-            } == {
-                "idx_expenses_category_date",
-                "idx_expenses_date",
-                "idx_expenses_owner_category_date",
-                "idx_expenses_owner_date",
-                "idx_expenses_owner_id",
-            }
             assert db.session.execute(
                 text("SELECT version_num FROM alembic_version")
-            ).scalar_one() == "0003_expense_budgets"
+            ).scalar_one() == "0001_create_users_tasks"
         finally:
             db.session.remove()
             db.engine.dispose()

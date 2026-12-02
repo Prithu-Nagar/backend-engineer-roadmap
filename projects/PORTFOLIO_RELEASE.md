@@ -8,8 +8,8 @@ This audit reviews the eight project areas against the Phase 2 completion criter
 
 | Project | Evidence present in repository | Day 1 gap / honest status |
 |---|---|---|
-| Task Manager | Flask application factory, SQLAlchemy models, root Alembic migrations, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Integrated API functionality is present; the project README had stale statements that update/delete CRUD and pagination were still future work. Independent clean-environment setup and demo acceptance remain. **In progress** |
-| URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | README contained stale claims that settings/entry point and redirect lifecycle were absent. Clean independent migration/server acceptance remains. **In progress** |
+| Task Manager | Flask application factory and shared backend modules, SQLAlchemy models, Task Manager-only Alembic migrations and SQLite database path, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Project-specific runner, dependencies, migration history, configuration, tests and repeatable API demo are documented. Local dependency installation and clean-environment acceptance remain unverified. **In progress** |
+| URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | Project-specific dependencies, environment configuration, database lifecycle, server/API/demo instructions and limitations are documented. Local dependency installation and clean-environment migration/server acceptance remain unverified. **In progress** |
 | Expense Tracker | SQLAlchemy CRUD/models, owner-scoped categories and budgets, reporting, background aggregation, async worker, failure tests, SQLite CLI demo and Compose file | The implemented product path is a persistent CLI/worker demonstration, not an integrated HTTP API. Its README's opening summary is stale and needs a Day 3 documentation pass. **In progress** |
 | RAG / Agent | Ingestion/chunking, deterministic local feature-hashing retrieval, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases, offline demo and tests | Offline retrieval/evaluation is testable without credentials; offline demo does not generate an answer. Live embeddings/generation require credentials and were not exercised. **In progress** |
 | Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | Local deterministic tests pass. Redis adapter tests use an in-memory test double; live Redis integration remains unverified. **In progress** |
@@ -27,12 +27,12 @@ The latest hosted GitHub Actions run is [CI #90](https://github.com/Prithu-Nagar
 The run page displayed two non-failing deprecation warnings: `actions/checkout@v4` and `actions/setup-python@v5` target Node.js 20 and were forced to run on Node.js 24. No job failure was reported. Hosted CI success is verified from the run page; it is not a substitute for the Day 2–7 clean-environment independent-project walkthroughs.
 ## Local checks attempted
 
-The archive was inspected in a Python 3.13.5 environment. Installing the pinned dependency set was attempted with `python -m pip install -r python/requirements.txt`, but package-index DNS/network access was unavailable. The following are the actual independent project test commands and outcomes from this environment:
+The archive was inspected in a Python 3.13.5 environment. Installing the pinned root dependency set was attempted with `python -m pip install -r python/requirements.txt`; the Day 2 project-specific dependency installation was also attempted with `python -m pip install -r projects/task-manager/requirements.txt -r projects/url-shortener/requirements.txt`. Both attempts were blocked because package-index DNS/network access was unavailable. The following are the actual independent project test commands and outcomes from this environment:
 
 | Project / check | Result | Evidence / limitation |
 |---|---|---|
-| Task Manager: `python -m pytest -q projects/task-manager/tests` | **Blocked** | Three test modules failed collection because `flask` is not installed. |
-| URL Shortener: `python -m pytest -q projects/url-shortener/tests` | **Blocked** | Test configuration failed to import `django`. |
+| Task Manager: `cd projects/task-manager && python -m pytest -q tests` | **Blocked** | Three test modules failed collection because `flask` is not installed. |
+| URL Shortener: `cd projects/url-shortener && python -m pytest -q tests` | **Blocked** | Test configuration failed to import `django`. |
 | Expense Tracker: `python -m pytest -q projects/expense-tracker/tests` | **Passed** | 16 passed. |
 | RAG / Agent: `python -m pytest -q projects/rag-agent-prototype` | **Passed** | 33 passed. |
 | Rate Limiter: `python -m pytest -q projects/rate-limiter/tests` | **Passed with skip** | 24 passed, 1 skipped. |
@@ -51,14 +51,14 @@ The archive was inspected in a Python 3.13.5 environment. Installing the pinned 
 | Docker image builds / Compose | **Not run locally** | Docker CLI is not installed in this environment. Hosted CI #90 Docker build job succeeded for the configured Task Manager and Expense Tracker images. |
 | Live Redis / OpenAI provider checks | **Not run** | No live service/credentials were supplied; these are optional external integration paths. |
 
-Local test collection failures are environment dependency blockers, not evidence of application test failures. Conversely, hosted CI success does not prove independent project setup or live external integrations.
+Local test collection failures are environment dependency blockers, not evidence of application test failures. Day 2 Python syntax compilation for the changed backend/project modules and a Markdown fence/local-link scan of the five affected documentation files passed. Application startup and API demos could not be executed because Flask and Django were unavailable; Docker, Ruff, and pip-audit were also unavailable locally. Conversely, hosted CI success does not prove independent project setup or live external integrations.
 
 ## Repository hygiene findings
 
 - `.gitignore` excludes Python bytecode, virtual environments, pytest/Ruff caches, coverage output, build artifacts and local IDE files.
 - The supplied ZIP contains generated `__pycache__`/`.pyc`, `.pytest_cache` and `.coverage` artifacts (436 bytecode/cache entries, 8 test/lint-cache entries and one coverage file). No `.env` or local SQLite/database files were found in the archive. The archive does not preserve Git's tracked/untracked distinction, so it cannot prove whether any ignored artifact was committed; none of these generated files belongs in a Day 1 deliverable or future commit.
 - The workflow includes all eight project test directories, plus Ruff, pip-audit and the configured Docker builds. The latest hosted run is green (see CI #90 above).
-- Root and project README status tables now describe the implemented Task Manager and URL Shortener functionality accurately while retaining `In progress` until independent setup/demo acceptance is completed. Chat and News Feed wording no longer incorrectly says their tests have not run; hosted CI #90 executed the suites.
+- Root and project README status tables describe the implemented Task Manager and URL Shortener functionality accurately while retaining `In progress` until their README-based setup, tests, and demos can be executed in a dependency-complete environment. Chat and News Feed wording no longer incorrectly says their tests have not run; hosted CI #90 executed the suites.
 - Phase 1 structure is present: 90 day headings and the expected DSA, LeetCode, Python, Backend, SQL, System Design and GenAI folders were found. The Markdown relative-link scan found no missing local targets.
 - The uploaded archive does not contain `.git`; the exact default-branch commit is therefore taken from the public GitHub repository and cannot be cryptographically compared byte-for-byte with the ZIP in this environment.
 

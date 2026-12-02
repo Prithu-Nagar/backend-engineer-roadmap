@@ -31,7 +31,9 @@ def create_app(config_object: type[Config] | object | None = None) -> Flask:
         selected_config.validate()
 
     db.init_app(app)
-    migration_directory = Path(__file__).resolve().parent.parent / "migrations"
+    migration_directory = app.config.get("MIGRATIONS_DIRECTORY")
+    if migration_directory is None:
+        migration_directory = Path(__file__).resolve().parent.parent / "migrations"
     migrate.init_app(app, db, directory=str(migration_directory))
     app.register_blueprint(auth_bp)
     app.register_blueprint(task_bp)

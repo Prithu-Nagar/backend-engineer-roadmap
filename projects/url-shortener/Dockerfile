@@ -4,12 +4,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DEBUG=false
 
-WORKDIR /app/url_shortener
+WORKDIR /app/url-shortener
 
-COPY python/requirements.txt /app/requirements.txt
+COPY projects/url-shortener/requirements.txt /app/requirements.txt
 RUN python -m pip install --no-cache-dir -r /app/requirements.txt
 
-COPY projects/url-shortener/ /app/url_shortener/
+COPY projects/url-shortener/ /app/url-shortener/
 
 EXPOSE 8000
 
