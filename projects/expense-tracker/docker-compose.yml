@@ -1,13 +1,18 @@
 services:
-  expense-demo:
+  expense-tracker:
     build:
       context: ../..
       dockerfile: projects/expense-tracker/Dockerfile
     environment:
-      DATABASE_URL: sqlite:////data/expense-tracker.db
+      DATABASE_URL: sqlite:////data/expense_tracker.sqlite3
+      EXPENSE_TRACKER_API_TOKEN: ${EXPENSE_TRACKER_API_TOKEN:-local-development-token}
+      EXPENSE_TRACKER_OWNER_ID: ${EXPENSE_TRACKER_OWNER_ID:-1}
+      EXPENSE_TRACKER_OWNER_NAME: ${EXPENSE_TRACKER_OWNER_NAME:-local-owner}
+    ports:
+      - "8000:8000"
     volumes:
       - expense_tracker_data:/data
-    restart: "no"
+    restart: unless-stopped
 
 volumes:
   expense_tracker_data:

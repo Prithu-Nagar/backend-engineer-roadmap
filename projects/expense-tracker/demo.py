@@ -17,19 +17,10 @@ from async_processing import (
     AsyncAggregationWorker,
     create_aggregation_handler,
 )
-from crud import Base, Expense, create_expense
-from sqlalchemy import String, create_engine, func, select
+from crud import Base, Expense, User, create_expense
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.engine import URL, make_url
-from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
-
-
-class User(Base):
-    """Minimal user table required by the Expense Tracker foreign keys."""
-
-    __tablename__ = "users"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(String(100), unique=True)
+from sqlalchemy.orm import sessionmaker
 
 
 async def run_worker(session_factory: sessionmaker) -> list[tuple[str, Decimal]]:

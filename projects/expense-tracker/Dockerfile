@@ -2,12 +2,15 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-ENV PYTHONPATH=/app/expense-tracker
 
 WORKDIR /app
-RUN python -m pip install --no-cache-dir SQLAlchemy==2.0.54
+COPY projects/expense-tracker/requirements.txt ./requirements.txt
+RUN python -m pip install --no-cache-dir -r requirements.txt
 
-COPY projects/expense-tracker /app/expense-tracker
-
+COPY projects/expense-tracker/ ./expense-tracker/
 WORKDIR /app/expense-tracker
-CMD ["python", "demo.py"]
+
+ENV DATABASE_URL=sqlite:////data/expense_tracker.sqlite3
+EXPOSE 8000
+
+CMD ["python", "manage.py", "serve", "--host", "0.0.0.0", "--port", "8000"]

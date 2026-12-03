@@ -1,4 +1,10 @@
--- Expense Tracker relational schema (PostgreSQL)
+-- Expense Tracker standalone relational schema (PostgreSQL).
+-- The project owns its identity table; no Task Manager database is required.
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE
+);
 
 CREATE TABLE expense_categories (
     id BIGSERIAL PRIMARY KEY,

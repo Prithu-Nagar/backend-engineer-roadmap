@@ -184,7 +184,7 @@ implementation status and honest MVP boundaries are tracked in
 |---|---|---|
 | [Task Manager REST API](projects/task-manager/README.md) | Integrated authenticated CRUD, filtering, pagination, project-local migrations and API tests; local dependency installation and README-based acceptance remain unverified | In progress |
 | [URL Shortener](projects/url-shortener/README.md) | Django/DRF settings, entry point, project-local migrations, creation/redirect lifecycle and throttling tests; local dependency installation and README-based acceptance remain unverified | In progress |
-| [Expense Tracker](projects/expense-tracker/README.md) | Persistent CRUD/reporting, in-process aggregation worker and SQLite CLI demo; no integrated HTTP API is claimed | In progress |
+| [Expense Tracker](projects/expense-tracker/README.md) | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, bearer-token owner scope, isolated tests and local worker demo; clean-install acceptance remains pending | MVP implemented — clean-install acceptance pending |
 | [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval demo, provider adapters, grounded generation and evaluation | In progress — live provider run not verified |
 | [Rate Limiter](projects/rate-limiter/README.md) | In-process and Redis-backed token bucket, Flask middleware and adapter tests | In progress — live Redis not verified |
 | [Notification System](projects/notification-service/README.md) | API/worker workflow, local provider, retries and idempotency | In progress — adapters are in-memory |
@@ -3955,8 +3955,9 @@ The remaining work is evidence-driven independent setup, configuration,
 database, test, and demo acceptance across the eight scoped MVPs. The Task
 Manager now has integrated authenticated CRUD and pagination; the URL
 Shortener has a canonical Django/DRF runtime and redirect lifecycle; and the
-Expense Tracker is intentionally documented as a persistent CLI/demo workflow,
-not an HTTP API. The RAG, Rate Limiter, Notification, Chat, and News Feed
+Expense Tracker now has a standalone FastAPI CRUD/reporting API with project-owned
+SQLite setup and a single-configured-owner bearer-token boundary. Its clean-install
+acceptance remains pending. The RAG, Rate Limiter, Notification, Chat, and News Feed
 projects retain their documented offline, in-memory, or single-process
 boundaries. See [projects/README.md](projects/README.md) for current project
 status and the distinction between completed learning topics and portfolio

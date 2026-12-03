@@ -17,8 +17,7 @@ from async_processing import (
     AsyncAggregationWorker,
     create_aggregation_handler,
 )
-from crud import Base, create_expense
-from test_crud import User
+from crud import Base, User, create_expense
 
 
 @pytest.fixture

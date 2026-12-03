@@ -1,560 +1,294 @@
-# Expense Tracker API
+# Expense Tracker
 
-Day 31 starts the Expense Tracker project for the Databases & Distributed
-Systems phase.
+A standalone, single-configured-owner expense-tracking API built with FastAPI and SQLAlchemy. It records expenses in a relational database, supports owner-scoped CRUD and filtering, and provides category/date-range summaries. A local SQLite setup is the default; PostgreSQL can be configured independently.
 
-> **Current status:** This directory contains the initial SQL schema and
-> separate learning modules for CRUD, architecture refactoring, async processing,
-> caching, background aggregation, reliability, and observability. These modules
-> are not yet assembled into one documented, runnable Expense Tracker API with
-> verified persistence and HTTP endpoints. Treat this as a learning project, not
-> a completed or deployed service.
+**MVP status:** Core API, persistence, CRUD, validation, reporting, isolated tests, and a repeatable local demo are implemented. Authentication uses one configured bearer token mapped to one configured owner; this is a small portfolio MVP, not a user-registration or multi-tenant identity service.
 
-## Goal
+## 1. Scope and functionality
 
-Build a backend API for recording, categorizing, and reviewing personal
-expenses while applying database-oriented backend engineering practices.
+Implemented API workflows:
 
-## Core Requirements
+- Create, list, retrieve, partially update, and delete expenses.
+- Filter lists by category and inclusive date range.
+- Stable ordering (`expense_date DESC, id DESC`) and limit/offset pagination.
+- Owner-scoped access derived from a configured bearer token; `owner_id` is never accepted from request bodies.
+- Category totals and expense counts for an inclusive date range.
+- Decimal monetary persistence and string serialization with two fractional digits.
+- Database constraints, caller-owned transaction boundaries, rollback on failure, and a local aggregation worker.
+- Project-owned `users`, `expense_categories`, `expenses`, and `expense_budgets` tables.
 
-### Create Expense
+The API does not expose category-management or budget endpoints. Existing category/budget CRUD and budget-progress helpers remain persistence-layer learning increments; they are not advertised as public API functionality.
 
-The API should accept:
+## 2. Technology stack and prerequisites
 
-- Amount
-- Category
-- Description
-- Expense date
+- Python 3.11 or newer.
+- FastAPI and Uvicorn.
+- SQLAlchemy 2.x.
+- Pydantic 2.x.
+- SQLite (default) or a separately configured PostgreSQL database.
+- pytest and HTTPX for tests.
 
-The API should return:
+Docker is optional. No Redis, Task Manager service, Task Manager database, or external queue is required for the core API or tests.
 
-- Expense ID
-- Stored expense details
-- Creation metadata
-
-### List Expenses
-
-The API should support:
-
-- Listing expenses
-- Filtering by category
-- Filtering by date range
-- Stable ordering
-- Pagination
-
-### Retrieve Expense
-
-A request for a specific expense should return its stored details or a
-`404 Not Found` response when the record does not exist.
-
-### Update Expense
-
-The API should allow supported expense fields to be updated while preserving
-the record identity and audit metadata.
-
-### Delete Expense
-
-The API should remove an expense only when the requested record exists.
-
-## Data Requirements
-
-The initial relational model should support:
-
-- Unique expense identifiers
-- Monetary amounts
-- Categories
-- Descriptions
-- Expense dates
-- Creation timestamps
-- Update timestamps
-
-The schema should use appropriate constraints and indexes for common lookup
-patterns.
-
-## API Expectations
-
-The service should provide:
-
-- Clear HTTP status codes
-- Request validation
-- Consistent JSON responses
-- Parameterized database access
-- Transaction boundaries around multi-step writes
-
-## Non-Functional Requirements
-
-The project should evolve toward:
-
-- Safe transaction handling
-- Connection pooling
-- Query efficiency
-- Testability
-- Structured error handling
-- Observability
-- Production-oriented configuration
-
----
-
-## Roadmap Milestones
-
-The repository includes the Day 32 schema and CRUD learning artifacts, followed
-by later architecture, async, caching, reliability, and observability exercises.
-The original Day 31/Day 32 planning note is historical; it is not the current
-project status.
-
-The project should grow incrementally without replacing or removing earlier
-roadmap projects.
-
----
-
-## Day 32 — Database Schema + CRUD
-
-Day 32 implements the first database layer for the Expense Tracker.
-
-Added:
-
-- `schema.sql`
-- `crud.py`
-
-### Database Schema
-
-The schema defines an `expenses` table with:
-
-- Auto-generated expense ID
-- Positive monetary amount
-- Category
-- Optional description
-- Expense date
-- Creation and update timestamps
-- Category/date index
-- Expense-date index
-
-### CRUD Layer
-
-`crud.py` uses SQLAlchemy 2.x ORM models and an injected `Session`.
-
-Supported operations:
-
-- Create an expense
-- Retrieve an expense by ID
-- List expenses with category/date filters
-- Apply stable limit/offset pagination
-- Update supported fields
-- Delete an expense
-
-The CRUD functions call `flush()` rather than committing internally. This keeps
-transaction ownership at the request/service boundary and allows multiple
-operations to participate in one transaction.
-
-### Transaction Boundary
-
-The application layer should own the transaction lifecycle:
+## 3. Architecture and project structure
 
 ```text
-Request
-   |
-   v
-Open Session / transaction
-   |
-   +--> CRUD operation(s)
-   |
-   +--> commit on success
-   |
-   +--> rollback on failure
-   |
-   v
-Close Session
+expense-tracker/
+├── api.py                       # FastAPI app factory, auth, routes, error mapping
+├── manage.py                    # database initialization and server commands
+├── crud.py                      # project-owned models and transaction-neutral CRUD
+├── reporting.py                 # date-range summaries and budget progress helpers
+├── background_aggregation.py    # SQL category aggregation
+├── async_processing.py         # local in-process aggregation worker
+├── demo.py                      # repeatable SQLite + worker demonstration
+├── schema.sql                   # PostgreSQL reference schema
+├── tests/
+│   ├── test_api.py              # HTTP acceptance and validation tests
+│   ├── test_crud.py             # persistence, ownership, and transaction tests
+│   ├── test_reporting.py        # aggregation and budget-helper tests
+│   └── test_async_processing.py # worker lifecycle and failure tests
+└── requirements.txt
 ```
 
-This design keeps database work composable and prepares the project for the
-transaction, concurrency, and reliability topics covered later in the roadmap.
+Request flow: bearer-token validation resolves the configured owner; the route validates input; SQLAlchemy CRUD/reporting operates within a request-scoped session; the dependency commits on success and rolls back on exceptions. CRUD helpers flush but do not commit or close caller-owned sessions.
 
----
+## 4. Installation
 
-## Day 33 — Background Aggregation
-
-Day 33 adds an aggregation workload that can be executed as background work.
-
-Added:
-
-- `background_aggregation.py`
-
-The aggregation function supports:
-
-- Start and end date filtering
-- Grouping by expense category
-- `SUM` aggregation of expense amounts
-- Stable category ordering
-- Injected SQLAlchemy `Session` usage
-
-The function does not commit or close the session. Transaction and session
-lifecycle remain owned by the surrounding application or worker boundary.
-
----
-
-## Day 34 — Async Processing
-
-Day 34 adds an asynchronous processing boundary for Expense Tracker
-aggregation work.
-
-Added:
-
-- `async_processing.py`
-
-The worker provides:
-
-- An `asyncio.Queue` for aggregation jobs
-- Async producer/consumer coordination
-- Explicit queue completion tracking
-- Clean worker shutdown
-- `asyncio.to_thread()` for blocking handlers
-
-The existing `background_aggregation.py` remains responsible for the database
-aggregation logic. The new processing layer keeps synchronous database work
-out of the event loop and provides a clear path for later integration with a
-durable worker system.
-
----
-
-## Day 35 — Caching Layer
-
-Day 35 adds an application-level cache boundary around Expense Tracker
-lookups.
-
-Added:
-
-- `caching_layer.py`
-
-The service demonstrates:
-
-- Cache-aside reads
-- Repository and cache protocols
-- Cache population on misses
-- Stable `expense:<id>` cache keys
-- Explicit invalidation
-- Dependency injection for future Redis integration
-
-The existing CRUD, aggregation, and async-processing layers remain unchanged.
-
----
-
-## Day 36 — Redis Caching
-
-Day 36 extends the Expense Tracker with a Redis-backed cache.
-
-Added:
-
-- `redis_caching.py`
-
-The Redis integration includes:
-
-- Redis cache adapter
-- JSON serialization of `Expense` values
-- Configurable TTL
-- Cache-aside lookup
-- Cache population on misses
-- Explicit invalidation
-- Stable cache-key handling
-- Shared caching across application instances
-
-The Redis layer builds on the cache contract introduced on Day 35 rather than
-replacing the existing CRUD, aggregation, or asynchronous processing code.
-
----
-
-## Day 37 — Observability
-
-Day 37 adds structured observability to the Expense Tracker.
-
-Added:
-
-- `observability.py`
-
-The observability layer includes:
-
-- Correlation ID context
-- Structured JSON logs
-- Request timing
-- HTTP method/path/status metadata
-- Bounded request event fields
-- A clear boundary for later tracing integration
-
-The existing CRUD, aggregation, async-processing, caching, and Redis layers
-remain unchanged.
-
----
-
-## Day 38 — Reliability
-
-Day 38 adds a reliability boundary for transient dependency failures.
-
-Added:
-
-- `reliability.py`
-
-The reliability layer includes:
-
-- Explicit transient dependency errors
-- Bounded retries
-- Exponential backoff
-- Jitter
-- Injectable timing/randomness for deterministic tests
-
-The existing CRUD, aggregation, asynchronous processing, application caching,
-Redis caching, and observability layers remain intact.
-
----
-
-## Day 39 — Architecture Refactor
-
-Day 39 refactors the Expense Tracker around clearer service and repository
-boundaries.
-
-Added:
-
-- `architecture_refactor.py`
-
-The refactor includes:
-
-- Explicit domain entity
-- Repository protocol
-- Injectable persistence adapter
-- Service-layer validation and application rules
-- Separation between application logic and storage details
-
-The existing CRUD, aggregation, asynchronous processing, caching, Redis
-caching, observability, and reliability layers remain intact.
-
----
-
-## Day 40 — Expense Tracker Milestone Review
-
-Day 40 consolidates the Expense Tracker implementation from the Databases &
-Distributed Systems phase.
-
-Milestone review:
-
-- CRUD and domain validation
-- Aggregation and asynchronous processing
-- Application and Redis caching
-- Observability and correlation-aware logging
-- Reliability, retries, and bounded failure handling
-- Service/repository separation
-- Clean architecture boundaries
-- Database design and concurrent-write considerations
-- Circuit-breaker and bulkhead concepts
-
-No new application feature is introduced. The milestone is a review checkpoint
-that verifies the project layers work together without removing or replacing
-earlier implementations.
-
----
-
-## Day 49 — Failure Simulation & Recovery
-
-Day 49 adds a controlled failure scenario to exercise the production incident
-workflow.
-
-Added:
-
-- `failure_simulation.py`
-- Failure and recovery runbook coverage
-
-The simulation models a PostgreSQL dependency failure, records a rollback
-decision, enters a controlled recovery mode, and verifies restoration to normal
-operation.
-
-The scenario is deterministic and does not require a real external failure.
-
----
-
-## Day 50 — Production Readiness Milestone + Documentation
-
-Day 50 consolidates the Expense Tracker work from the Production Engineering
-phase into a production-readiness milestone.
-
-Milestone review:
-
-- Dockerized service and local stack readiness
-- Environment-driven configuration
-- CI checks and reproducible dependencies
-- Database migrations, pooling, and production troubleshooting
-- Health checks, structured logging, and observability
-- Security hardening and least-privilege database access
-- Dependency failure simulation and recovery
-- Incident handling, rollback decisions, and recovery verification
-
-### Documentation Checklist
-
-The project documentation now records the production-readiness concerns that
-were implemented or reviewed during Days 41–49, including deployment,
-observability, security, reliability, incident response, and recovery.
-
-Day 50 does not replace or remove earlier project layers. It is a milestone and
-documentation checkpoint before the roadmap moves to GenAI Engineering.
-
----
-
-## Day 62 — Expense Tracker LLD
-
-Day 62 adds an LLD artifact that applies Factory and Strategy patterns to the
-existing Expense Tracker domain.
-
-Added:
-
-- `lld_design.py`
-
-The artifact demonstrates:
-
-- A small immutable Expense domain object
-- A report Strategy contract
-- Category and total report strategies
-- A Factory that creates the selected strategy
-- An application service that depends on the Factory boundary rather than a
-  concrete report implementation
-
-This is an LLD increment only. It does not replace the existing CRUD,
-background processing, caching, Redis, observability, reliability, or
-architecture-refactor layers.
-
----
-
-## Day 10 — MVP Audit and Contract
-
-The existing Expense Tracker modules were audited before implementation work.
-The audit confirmed that the repository has a reusable SQLAlchemy CRUD/model
-layer and PostgreSQL schema, plus separate aggregation, async-processing,
-caching, observability, reliability, and architecture exercises. It does not
-yet have an integrated Expense Tracker HTTP application or a project-specific
-automated test suite. The project therefore remains **in progress**.
-
-The canonical starting points are:
-
-- `schema.sql` for the relational table and indexes.
-- `crud.py` for SQLAlchemy persistence operations using `Decimal`, `DATE`,
-  and caller-owned transaction boundaries.
-- `background_aggregation.py` for category totals over inclusive date ranges.
-
-The architecture, caching, Redis, and LLD examples contain separate
-`float`-based expense representations. They remain learning artifacts and
-must not be treated as the canonical monetary model. In particular, Redis
-serialization must be made Decimal-safe before it is used for real expense
-amounts.
-
-The MVP domain, API routes, request/response shape, validation/error behavior,
-money precision, date semantics, ownership boundary, and persistence
-transaction rules are defined in [MVP_CONTRACT.md](MVP_CONTRACT.md). This is a
-target contract, not a claim that those endpoints are already implemented.
-
-No existing application code or learning module was replaced for this audit.
-
----
-
-## Day 11 — Persistence, Transactions, Categories, and Ownership
-
-Day 11 integrates the Expense Tracker persistence layer with owner-scoped
-transaction and category CRUD.
-
-Implemented:
-
-- Added `owner_id` foreign keys to expenses and categories, referencing the
-  existing Task Manager `users` table with cascade deletion.
-- Added a unique per-owner category name constraint and owner-oriented indexes.
-- Added an Alembic migration that creates categories and adds expense ownership.
-- Extended the SQLAlchemy models and CRUD helpers for category create, retrieve,
-  list, rename, and delete operations.
-- Scoped expense create, retrieve, list, update, and delete operations to the
-  authenticated owner's ID supplied by the calling service.
-- Kept all CRUD operations flush-only; the caller retains commit/rollback
-  ownership.
-
-The CRUD layer does not accept an owner ID from an expense payload. The
-authenticated request/service layer must pass the trusted owner ID explicitly.
-An expense or category belonging to another owner is returned as not found.
-
-The migration refuses to silently assign legacy expenses to an arbitrary user.
-If pre-existing expense rows are present, assign each row to its real owner
-before applying the non-null ownership constraint.
-
-Automated persistence tests cover both CRUD groups, cross-owner isolation,
-database uniqueness, and caller-controlled transaction rollback. Run them from
-the repository root with:
+Run commands from this directory (`projects/expense-tracker`), not from another project's directory.
 
 ```bash
-python -m pytest projects/expense-tracker/tests
+cd projects/expense-tracker
+python -m venv .venv
 ```
 
-The project remains an in-progress MVP: these persistence functions are not
-yet exposed through an integrated HTTP application.
-
-
-## Day 12 — Budgets, Filtering, Summaries, and Aggregation
-
-Day 12 extends the owner-scoped persistence layer with monthly category
-budgets and reporting queries.
-
-Implemented:
-
-- Added `expense_budgets` with positive `NUMERIC(12, 2)` amounts, first-of-month
-  dates, per-owner/category/month uniqueness, owner foreign keys, and an
-  owner/month index.
-- Added an Alembic migration for the budget table.
-- Added owner-scoped budget create, retrieve, list, update, and delete helpers.
-- Added `reporting.py` for inclusive date-range summaries, optional category
-  filtering, total/count aggregation, and stable per-category totals.
-- Added monthly budget progress with spent, remaining, percentage-used, and
-  over-budget values. Spending is isolated by owner and month.
-- Made the existing background category aggregation owner-scoped.
-- Added fixture-based tests for date boundaries, empty results, Decimal
-  arithmetic, budget CRUD/uniqueness, over-budget calculations, and
-  cross-owner isolation.
-
-All persistence helpers remain flush-only. The caller retains commit,
-rollback, and session lifecycle ownership. These are persistence/reporting
-capabilities; they do not claim to provide an integrated HTTP API.
-
-## Phase 2 — Day 13: Background Aggregation Worker
-
-The existing in-process `asyncio.Queue` worker now executes the real
-owner-scoped category aggregation against the persisted Expense Tracker model.
-Each queued job carries an owner and inclusive date range, runs the blocking
-SQLAlchemy query in a worker thread with a session created and closed for that
-job, and exposes either its result or its exception to the submitter. A failed
-job does not stop the consumer from processing later jobs.
-
-This is a local, in-memory worker: queued work is lost if the process exits, and
-it is not a durable queue or an HTTP job API. No cache was added because there
-is no measured repeated-read bottleneck, and caching aggregation results would
-need explicit invalidation when expenses change.
-
-Run the focused worker tests from the repository root:
+Activate the environment:
 
 ```bash
-python -m pytest projects/expense-tracker/tests/test_async_processing.py
+# macOS/Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
 ```
 
+Install this project's dependencies:
 
-## Phase 2 — Day 14: Failure Tests, Compose Demo, and Acceptance
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-Day 14 adds transaction/failure coverage and a reproducible local demonstration
-around the existing persistence and in-process worker modules.
+The project has its own dependency manifest. It does not require the root repository environment or another project's requirements file.
 
-Implemented:
+## 5. Configuration
 
-- Added a multi-step transaction test proving that an integrity failure rolls
-  back the expense and budget writes together.
-- Added a worker lifecycle test proving that submissions are rejected after
-  clean shutdown. Existing worker tests also verify job-level failure
-  propagation and continued processing.
-- Added `ARCHITECTURE.md` describing the persistence/session boundary, worker
-  flow, failure behavior, and explicit MVP limitations.
-- Added a self-contained `demo.py` and project-scoped Docker Compose setup.
-  The demo persists a sample expense in SQLite and runs owner-scoped category
-  aggregation through the actual in-process worker.
-- The Compose service uses a named volume so the local demo database survives
-  container recreation.
+The application reads these environment variables. `.env.example` is a safe template; the application does not automatically load dotenv files, so export the values in your shell or inject them through your process/container configuration.
 
-### Run the local demo
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `DATABASE_URL` | No | Project-local SQLite file under `instance/` | SQLAlchemy database URL |
+| `EXPENSE_TRACKER_API_TOKEN` | Set a private value outside local development | `local-development-token` | Bearer token required by API routes |
+| `EXPENSE_TRACKER_OWNER_ID` | No | `1` | Project-owned user record associated with the token |
+| `EXPENSE_TRACKER_OWNER_NAME` | No | `local-owner` | Username seeded for the configured owner |
+| `HOST` | No | `127.0.0.1` | Development server bind host |
+| `PORT` | No | `8000` | Development server port |
+
+For local development, the default token is intentionally predictable and must not be used outside a local machine. Set a strong random token before exposing the service. Never commit a real token.
+
+Example (macOS/Linux):
+
+```bash
+export EXPENSE_TRACKER_API_TOKEN='replace-with-a-long-random-secret'
+export EXPENSE_TRACKER_OWNER_ID=1
+export EXPENSE_TRACKER_OWNER_NAME='local-owner'
+# Optional PostgreSQL example:
+# export DATABASE_URL='postgresql+psycopg://expense_user:password@localhost:5432/expense_tracker'
+```
+
+For a local-only run using the built-in development default, set the matching shell variable before using the curl examples:
+
+```bash
+export EXPENSE_TRACKER_API_TOKEN='local-development-token'
+```
+
+Example (Windows PowerShell):
+
+```powershell
+$env:EXPENSE_TRACKER_API_TOKEN = "replace-with-a-long-random-secret"
+$env:EXPENSE_TRACKER_OWNER_ID = "1"
+$env:EXPENSE_TRACKER_OWNER_NAME = "local-owner"
+```
+
+The configured token represents one owner. To use another local identity, configure a different owner ID/name and token for that deployment. This is not a general-purpose user login or token-issuance system.
+
+## 6. Database lifecycle
+
+The default database is created at `instance/expense_tracker.sqlite3` inside this project directory. The directory is created automatically when the SQLite engine is initialized.
+
+Initialize tables and the configured owner:
+
+```bash
+python manage.py init-db
+```
+
+This uses SQLAlchemy metadata to create any missing tables and seeds the configured owner. It is an idempotent bootstrap operation, not a versioned Alembic migration system. `schema.sql` is the PostgreSQL reference DDL; it is not automatically executed by the SQLite bootstrap.
+
+To use PostgreSQL, install the driver, set `DATABASE_URL`, create the database/user with appropriate permissions, and run `python manage.py init-db`:
+
+```bash
+python -m pip install "psycopg[binary]"
+export DATABASE_URL='postgresql+psycopg://expense_user:password@localhost:5432/expense_tracker'
+python manage.py init-db
+```
+
+To reset local data, stop the server and delete `instance/expense_tracker.sqlite3`, then rerun `python manage.py init-db`. Do not delete a database containing data you need. Tests use isolated temporary SQLite databases and never use the developer's default database.
+
+## 7. Start the API
+
+After initialization:
+
+```bash
+python manage.py serve
+```
+
+The API listens on `http://127.0.0.1:8000`. Stop it with `Ctrl+C`.
+
+Interactive API documentation is available at `http://127.0.0.1:8000/docs`; health check: `GET /health`.
+
+Equivalent server command:
+
+```bash
+uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+The application initializes the schema on startup as a convenience; running `init-db` explicitly makes the setup step visible and repeatable.
+
+## 8. API usage
+
+All `/api/v1` endpoints require:
+
+```http
+Authorization: Bearer <EXPENSE_TRACKER_API_TOKEN>
+```
+
+The owner is derived from server configuration. Do not send `owner_id`.
+
+### Create an expense
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/expenses \
+  -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":"125.50","category":"Food","description":"Lunch","expense_date":"2025-01-15"}'
+```
+
+Returns `201 Created`, including the generated ID, amount as a two-decimal string, category, description, date, and audit timestamps.
+
+### List, filter, and paginate
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/expenses?category=Food&start_date=2025-01-01&end_date=2025-01-31&limit=20&offset=0" \
+  -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN"
+```
+
+Returns `200 OK` with `items`, `limit`, and `offset`. Date bounds are inclusive; results are ordered newest date/ID first.
+
+### Retrieve, update, and delete
+
+```bash
+curl http://127.0.0.1:8000/api/v1/expenses/1 \
+  -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN"
+
+curl -X PATCH http://127.0.0.1:8000/api/v1/expenses/1 \
+  -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":"130.25","description":null}'
+
+curl -X DELETE http://127.0.0.1:8000/api/v1/expenses/1 \
+  -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN"
+```
+
+Delete returns `204 No Content`. A missing or non-visible expense returns `404`.
+
+### Summary report
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/expenses/summary?start_date=2025-01-01&end_date=2025-01-31" \
+  -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN"
+```
+
+Returns a decimal-string total, expense count, and stable category totals.
+
+### Validation and error semantics
+
+- `400`: invalid body/query values, malformed dates, reversed date range, or empty PATCH.
+- `401`: missing or invalid bearer token.
+- `404`: expense does not exist for the configured owner.
+- `409`: database uniqueness/integrity conflict.
+- `500`: database failure without leaking internal exception details.
+
+Amounts must be positive decimal strings with at most two fractional digits and fit `NUMERIC(12, 2)`. Categories are trimmed and limited to 50 characters; descriptions are limited to 255 characters. Dates use ISO `YYYY-MM-DD`.
+
+## 9. Tests
+
+Install the project's requirements, then run from this directory:
+
+```bash
+python -m pytest tests -q
+```
+
+The suite covers HTTP authentication, create/list/retrieve/update/delete, summary reporting, invalid values, persistence CRUD, owner isolation, constraints, transaction rollback, date boundaries, and asynchronous worker success/failure/shutdown.
+
+All tests use isolated in-memory or temporary SQLite databases. No PostgreSQL, Redis, external API, or network service is required for the offline suite.
+
+## 10. Repeatable end-to-end demonstration
+
+1. Initialize the local database:
+
+   ```bash
+   python manage.py init-db
+   ```
+
+2. Set a local API token in the current shell (or retain the documented local-development default).
+3. Start the API in one terminal:
+
+   ```bash
+   python manage.py serve
+   ```
+
+4. In a second terminal, create an expense using the POST example above.
+5. List expenses and verify the created record appears with amount `"125.50"`.
+6. Request the summary endpoint for a date range containing the expense and verify the category total.
+7. PATCH the record, retrieve it, then DELETE it and verify a subsequent GET returns `404`.
+8. Repeat the flow with the same database to verify persistence. To reset, stop the server, delete the project-local SQLite database, and run `init-db` again.
+
+A separate offline worker demonstration is available:
+
+```bash
+python demo.py
+```
+
+It seeds one sample expense only when the demo owner has no expenses, then runs the actual in-process SQL aggregation worker and prints category totals. When `DATABASE_URL` is set it uses that database; otherwise it uses `expense-tracker.db` in this project directory.
+
+## 11. Architecture decisions and trade-offs
+
+- SQLAlchemy 2.x models and CRUD functions form the persistence boundary. Callers own transaction commit/rollback; CRUD helpers only flush.
+- SQLite provides a zero-service local path. PostgreSQL can be configured with a separate URL and driver.
+- Monetary values use `Decimal` and `NUMERIC(12, 2)`; API amounts are serialized as strings to avoid binary-float ambiguity.
+- A configured bearer token maps to one configured owner. This keeps owner scoping testable without pretending that a complete registration, password, or token-issuance subsystem exists.
+- Reporting uses SQL aggregation over persisted rows. The async worker moves blocking aggregation to a thread but remains in-process and memory-backed.
+- `schema.sql` documents PostgreSQL DDL; local SQLite setup uses SQLAlchemy `create_all`.
+
+## 12. Limitations and future improvements
+
+- Authentication is a single configured bearer token/owner mapping, not multi-user registration, password management, token rotation, or role-based access control.
+- The bootstrap is `create_all`, not versioned migrations; production schema evolution needs Alembic migrations.
+- The async queue is in-memory and loses pending jobs on process exit; it is not a durable broker or distributed worker.
+- Redis caching, cache-aside examples, reliability examples, observability helpers, and LLD pattern modules are separate learning artifacts. The Redis and float-based examples are not on the canonical monetary request path and must not be used for persisted money without Decimal-safe conversion and invalidation design.
+- Category/budget persistence helpers exist, but category/budget management is not exposed through the HTTP API.
+- Docker is an optional local container path, not evidence of production deployment or orchestration.
+
+## Docker
 
 From the repository root:
 
@@ -562,30 +296,10 @@ From the repository root:
 docker compose -f projects/expense-tracker/docker-compose.yml up --build
 ```
 
-The service prints category totals and exits. Run it again to reuse the
-persisted database. Stop/remove the service with:
+The Compose service runs the API and persists SQLite data in a named volume. The container listens on port `8000`; set `EXPENSE_TRACKER_API_TOKEN` in the environment before using the API. Stop it with:
 
 ```bash
 docker compose -f projects/expense-tracker/docker-compose.yml down
 ```
 
-To run the demo without Docker:
-
-```bash
-PYTHONPATH=projects/expense-tracker python projects/expense-tracker/demo.py
-```
-
-The local run stores its SQLite database at
-`projects/expense-tracker/expense-tracker.db` by default. Set `DATABASE_URL` to
-use a different database location.
-
-### Run the acceptance tests
-
-```bash
-python -m pytest projects/expense-tracker/tests
-```
-
-The Compose target is intentionally a CLI demonstration backed by SQLite. It
-is not an HTTP API, a durable queue, or a production deployment. The project
-remains **in progress** until the integrated application and its API workflows
-exist.
+Docker commands must be run with Docker Engine/Compose installed and available.

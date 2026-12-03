@@ -28,6 +28,17 @@ class Base(DeclarativeBase):
     """Declarative base for the Expense Tracker persistence models."""
 
 
+
+
+class User(Base):
+    """Minimal project-owned identity record for independent owner scoping."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+
+
 class Category(Base):
     __tablename__ = "expense_categories"
     __table_args__ = (
@@ -218,6 +229,9 @@ def list_expenses(
     return list(session.scalars(statement))
 
 
+_DESCRIPTION_UNSET = object()
+
+
 def update_expense(
     session: Session,
     expense_id: int,
@@ -225,7 +239,7 @@ def update_expense(
     owner_id: int,
     amount: Decimal | None = None,
     category: str | None = None,
-    description: str | None = None,
+    description: str | None | object = _DESCRIPTION_UNSET,
     expense_date: date | None = None,
 ) -> Expense | None:
     """Update supported fields for an expense owned by the caller."""
@@ -237,7 +251,7 @@ def update_expense(
         expense.amount = amount
     if category is not None:
         expense.category = category
-    if description is not None:
+    if description is not _DESCRIPTION_UNSET:
         expense.description = description
     if expense_date is not None:
         expense.expense_date = expense_date

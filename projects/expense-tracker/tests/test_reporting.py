@@ -14,6 +14,7 @@ sys.path.insert(0, str(PROJECT_DIR))
 from background_aggregation import aggregate_by_category
 from crud import (
     Base,
+    User,
     create_budget,
     create_expense,
     delete_budget,
@@ -22,7 +23,6 @@ from crud import (
     update_budget,
 )
 from reporting import monthly_budget_progress, summarize_expenses
-from test_crud import User
 
 
 @pytest.fixture

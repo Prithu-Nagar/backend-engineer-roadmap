@@ -10,14 +10,14 @@ This audit reviews the eight project areas against the Phase 2 completion criter
 |---|---|---|
 | Task Manager | Flask application factory and shared backend modules, SQLAlchemy models, Task Manager-only Alembic migrations and SQLite database path, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Project-specific runner, dependencies, migration history, configuration, tests and repeatable API demo are documented. Local dependency installation and clean-environment acceptance remain unverified. **In progress** |
 | URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | Project-specific dependencies, environment configuration, database lifecycle, server/API/demo instructions and limitations are documented. Local dependency installation and clean-environment migration/server acceptance remain unverified. **In progress** |
-| Expense Tracker | SQLAlchemy CRUD/models, owner-scoped categories and budgets, reporting, background aggregation, async worker, failure tests, SQLite CLI demo and Compose file | The implemented product path is a persistent CLI/worker demonstration, not an integrated HTTP API. Its README's opening summary is stale and needs a Day 3 documentation pass. **In progress** |
+| Expense Tracker | Standalone FastAPI CRUD/reporting API, project-owned SQLAlchemy identity and expense schema, configured bearer-token owner scope, date/category filtering, pagination, isolated API/persistence/worker tests, SQLite demo, Dockerfile and Compose | Local API startup, health endpoint, database initialization, worker demo, and 27 project tests were verified during Day 3. Clean dependency installation, Docker/Compose, and PostgreSQL were not verified locally. **MVP implemented — clean-install acceptance pending** |
 | RAG / Agent | Ingestion/chunking, deterministic local feature-hashing retrieval, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases, offline demo and tests | Offline retrieval/evaluation is testable without credentials; offline demo does not generate an answer. Live embeddings/generation require credentials and were not exercised. **In progress** |
 | Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | Local deterministic tests pass. Redis adapter tests use an in-memory test double; live Redis integration remains unverified. **In progress** |
 | Notification System | Flask API, enqueue/worker abstraction, local provider, retry/backoff, idempotency, delivery status, deterministic demo and tests | Queue, notification state and provider are in-memory; no durable broker or external delivery provider is implemented. **In progress** |
 | Chat Application | Authenticated room membership, SQLite-persisted messages/history, room-scoped WebSocket delivery, reconnect-safe client message IDs, integration tests and demo | Scoped local single-process MVP; no cross-process socket registry or multi-instance delivery. Hosted CI ran its suite; independent README-based setup/demo acceptance remains. **In progress** |
 | News Feed | Authenticated registration/login, follow graph, post creation/retrieval, SQLite persistence, deterministic newest-first cursor pagination, integration tests and demo | Scoped local MVP; no snapshot pagination, engagement ranking or distributed feed fan-out. Hosted CI ran its suite; independent README-based setup/demo acceptance remains. **In progress** |
 
-The eight projects are intentionally not promoted to `Completed` on Day 1: source and test presence, plus a green CI run, do not establish that every project can be independently installed, configured, started, tested, and demonstrated using only its README. The project-specific README completion work is sequenced across Days 2–5.
+At the Day 1 baseline, the eight projects were intentionally not promoted to `Completed`: source and test presence, plus a green CI run, do not establish that every project can be independently installed, configured, started, tested, and demonstrated using only its README. The project-specific README completion work is sequenced across Days 2–5.
 ## CI configuration and evidence
 
 The default branch is `main`. The latest visible default-branch commit at the Day 1 baseline is `520d71226a8657b8e9c3d03512b45fca123f319d` (`chore(Ph2-Day-30): Finalize backend portfolio release and acceptance audit`).
@@ -33,13 +33,13 @@ The archive was inspected in a Python 3.13.5 environment. Installing the pinned 
 |---|---|---|
 | Task Manager: `cd projects/task-manager && python -m pytest -q tests` | **Blocked** | Three test modules failed collection because `flask` is not installed. |
 | URL Shortener: `cd projects/url-shortener && python -m pytest -q tests` | **Blocked** | Test configuration failed to import `django`. |
-| Expense Tracker: `python -m pytest -q projects/expense-tracker/tests` | **Passed** | 16 passed. |
+| Expense Tracker: `cd projects/expense-tracker && python -m pytest tests -q` | **Passed (Day 3)** | 27 passed, including HTTP CRUD/reporting, auth/validation, persistence across app restarts, transaction rollback and worker failure/lifecycle tests. The Day 1 baseline had 16 passing persistence/worker tests. |
 | RAG / Agent: `python -m pytest -q projects/rag-agent-prototype` | **Passed** | 33 passed. |
 | Rate Limiter: `python -m pytest -q projects/rate-limiter/tests` | **Passed with skip** | 24 passed, 1 skipped. |
 | Notification System: `python -m pytest -q projects/notification-service/tests` | **Passed with skip** | 8 passed, 1 skipped. |
 | Chat Application: `python -m pytest -q projects/chat-application/tests` | **Blocked** | Test collection failed because `simple_websocket` is not installed. |
 | News Feed: `python -m pytest -q projects/news-feed/tests` | **Skipped** | One module skipped because Flask is unavailable; pytest returned exit code 5 (no tests collected). |
-| Expense Tracker CLI demo | **Passed** | `DATABASE_URL=sqlite:////tmp/phase21-expense-day1.db PYTHONPATH=projects/expense-tracker python projects/expense-tracker/demo.py` printed the persisted `Demo: 24.50` category total. |
+| Expense Tracker database + worker demo | **Passed (Day 3)** | `python manage.py init-db` created a temporary SQLite database; `python demo.py` printed `Demo: 24.50` using the real in-process aggregation worker. |
 | RAG offline demo | **Passed** | `python projects/rag-agent-prototype/demo.py` loaded local documents and printed attributed retrieval results; it correctly did not claim to generate an answer. |
 | Rate Limiter demo | **Passed** | `python projects/rate-limiter/demo.py` showed three allowed requests, a rejected request, and a refill/allow decision. |
 | Notification demo | **Passed** | `python projects/notification-service/demo.py` demonstrated duplicate suppression, retry, and final local `sent` status. |
@@ -61,6 +61,16 @@ Local test collection failures are environment dependency blockers, not evidence
 - Root and project README status tables describe the implemented Task Manager and URL Shortener functionality accurately while retaining `In progress` until their README-based setup, tests, and demos can be executed in a dependency-complete environment. Chat and News Feed wording no longer incorrectly says their tests have not run; hosted CI #90 executed the suites.
 - Phase 1 structure is present: 90 day headings and the expected DSA, LeetCode, Python, Backend, SQL, System Design and GenAI folders were found. The Markdown relative-link scan found no missing local targets.
 - The uploaded archive does not contain `.git`; the exact default-branch commit is therefore taken from the public GitHub repository and cannot be cryptographically compared byte-for-byte with the ZIP in this environment.
+
+## Day 3 — Expense Tracker verification
+
+- Added an independently configured FastAPI application and command entry point; the API uses a project-owned `users` table and does not depend on Task Manager's database or model imports.
+- Added a project-local dependency manifest and safe `.env.example`; documented SQLite bootstrap, bearer-token configuration, API routes, tests, repeatable demos, architecture, and limitations.
+- Verified the documented project-local test command: **27 passed**.
+- Verified `python manage.py init-db`, `python demo.py`, and the actual `python manage.py serve` command; the running server returned `200 OK` from `/health` and shut down cleanly.
+- Docker/Compose, Ruff, pip-audit, PostgreSQL, and a fresh dependency installation were not run locally because the tools/package access were unavailable.
+
+- The uploaded repository ZIP also contained 439 `.pyc` files, 45 `__pycache__` directories, 14 `.pytest_cache` entries, and four coverage artifacts (`.coverage` plus three XML reports). No local SQLite/database files or real `.env` files were present. The existing `.gitignore` already excludes these generated artifacts; none is included in the Day 3 deliverables. Tracked-artifact cleanup remains part of Day 6.
 
 ## Architecture and demo map
 

@@ -4,15 +4,16 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from sqlalchemy import String, create_engine
+from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
+from sqlalchemy.orm import sessionmaker
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 
 from crud import (
     Base,
+    User,
     create_category,
     create_expense,
     delete_category,
@@ -24,13 +25,6 @@ from crud import (
     update_category,
     update_expense,
 )
-
-
-class User(Base):
-    __tablename__ = "users"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(String(100), unique=True)
 
 
 @pytest.fixture

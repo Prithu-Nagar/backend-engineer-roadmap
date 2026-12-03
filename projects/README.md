@@ -10,17 +10,18 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 |---|---|---|
 | [Task Manager REST API](task-manager/README.md) | **In progress** | Integrated authenticated CRUD, filtering, pagination, and Task Manager-only migrations are present; local dependency installation and README-based setup/demo acceptance remain unverified |
 | [URL Shortener](url-shortener/README.md) | **In progress** | Canonical Django/DRF settings, entry point, project-local migrations and redirect lifecycle are documented; local dependency installation and README-based startup/demo acceptance remain unverified |
-| [Expense Tracker](expense-tracker/README.md) | **In progress** | Persistent CRUD/reporting, worker tests and SQLite CLI demo exist; no integrated HTTP API is claimed |
+| [Expense Tracker](expense-tracker/README.md) | **MVP implemented — clean-install acceptance pending** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and local worker demo; no public budget/category routes or versioned migrations |
 | [RAG / Agent Prototype](rag-agent-prototype/README.md) | **In progress** | Offline retrieval and provider adapters exist; live provider execution is credential-dependent and not verified here |
 | [Rate Limiter](rate-limiter/README.md) | **In progress** | In-process, Redis adapter and Flask middleware exist; live Redis integration is not verified |
 | [Notification System](notification-service/README.md) | **In progress** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory |
 | [Chat Application](chat-application/README.md) | **In progress — scoped single-process MVP; independent setup/demo acceptance remains** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
 | [News Feed](news-feed/README.md) | **In progress — scoped MVP; independent setup/demo acceptance remains** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
 
-All eight projects retain `In progress` status because the independent README-based
-setup, configuration, database, startup, test, and demo acceptance has not yet
-been completed for every project. The latest hosted CI run passed; local
-verification limits and project-specific gaps are recorded in
+The portfolio is not yet fully accepted: independent README-based setup,
+configuration, database, startup, test, and demo checks remain outstanding for
+multiple projects. The Expense Tracker's local tests and API/demo paths have
+been exercised, but a clean dependency installation remains pending. The latest
+hosted CI run passed; local verification limits and project-specific gaps are recorded in
 [`PORTFOLIO_RELEASE.md`](PORTFOLIO_RELEASE.md).
 
 ## Project entry points
@@ -29,7 +30,7 @@ verification limits and project-specific gaps are recorded in
 |---|---|---|
 | Task Manager | [README](task-manager/README.md) | [README architecture](task-manager/README.md) |
 | URL Shortener | [README](url-shortener/README.md) | [Design document](url-shortener/design_document.md) |
-| Expense Tracker | [Demo](expense-tracker/demo.py) | [Architecture](expense-tracker/ARCHITECTURE.md) |
+| Expense Tracker | [API](expense-tracker/api.py) · [CLI/demo](expense-tracker/demo.py) | [Architecture](expense-tracker/ARCHITECTURE.md) |
 | RAG / Agent | [Offline demo](rag-agent-prototype/demo.py) | [README architecture](rag-agent-prototype/README.md) |
 | Rate Limiter | [API demo](rate-limiter/api_demo.py) | [Design pseudocode](rate-limiter/design_pseudocode.md) |
 | Notification System | [Local demo](notification-service/demo.py) | [System design](notification-service/notification_system_design.md) |
