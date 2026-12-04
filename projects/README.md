@@ -11,8 +11,8 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 | [Task Manager REST API](task-manager/README.md) | **In progress** | Integrated authenticated CRUD, filtering, pagination, and Task Manager-only migrations are present; local dependency installation and README-based setup/demo acceptance remain unverified |
 | [URL Shortener](url-shortener/README.md) | **In progress** | Canonical Django/DRF settings, entry point, project-local migrations and redirect lifecycle are documented; local dependency installation and README-based startup/demo acceptance remain unverified |
 | [Expense Tracker](expense-tracker/README.md) | **MVP implemented — clean-install acceptance pending** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and local worker demo; no public budget/category routes or versioned migrations |
-| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **In progress** | Offline retrieval and provider adapters exist; live provider execution is credential-dependent and not verified here |
-| [Rate Limiter](rate-limiter/README.md) | **In progress** | In-process, Redis adapter and Flask middleware exist; live Redis integration is not verified |
+| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **MVP verified — live provider unverified** | Offline ingestion/retrieval demo and 33 offline tests pass; grounded generation/abstention are tested with deterministic provider doubles |
+| [Rate Limiter](rate-limiter/README.md) | **In progress — middleware verification pending** | 24 token-bucket/Redis-adapter tests pass; the full suite is blocked at Flask middleware test collection because Flask is unavailable; live Redis is unverified |
 | [Notification System](notification-service/README.md) | **In progress** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory |
 | [Chat Application](chat-application/README.md) | **In progress — scoped single-process MVP; independent setup/demo acceptance remains** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
 | [News Feed](news-feed/README.md) | **In progress — scoped MVP; independent setup/demo acceptance remains** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
@@ -991,12 +991,12 @@ labelled as such.
 
 ## Phase 2 — In-process Rate Limiter
 
-The Rate Limiter now includes a runnable, process-local token-bucket reference
-implementation in `rate-limiter/token_bucket.py`, with an injectable clock,
-per-key state, thread-safe decisions, retry timing, a demo, and deterministic
-boundary/concurrency tests. The Redis-backed atomic implementation remains a
-separate follow-up milestone; this implementation does not share state across
-processes or hosts.
+The Rate Limiter includes a runnable, process-local token-bucket implementation
+in `rate-limiter/token_bucket.py`, plus an optional Redis-backed implementation
+in `rate-limiter/redis_token_bucket.py` that uses an atomic Lua decision and Redis
+server time. Flask middleware exposes quota headers and explicit 429/503
+semantics. The in-process adapter remains process-local; live Redis integration
+and local Flask middleware acceptance are still pending verification.
 
 
 ## Chat Application — Runnable MVP

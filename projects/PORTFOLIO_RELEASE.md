@@ -6,18 +6,35 @@ This audit reviews the eight project areas against the Phase 2 completion criter
 
 ## Final project assessment
 
-| Project | Evidence present in repository | Day 1 gap / honest status |
+| Project | Evidence present in repository | Current assessment / honest status |
 |---|---|---|
 | Task Manager | Flask application factory and shared backend modules, SQLAlchemy models, Task Manager-only Alembic migrations and SQLite database path, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Project-specific runner, dependencies, migration history, configuration, tests and repeatable API demo are documented. Local dependency installation and clean-environment acceptance remain unverified. **In progress** |
 | URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | Project-specific dependencies, environment configuration, database lifecycle, server/API/demo instructions and limitations are documented. Local dependency installation and clean-environment migration/server acceptance remain unverified. **In progress** |
 | Expense Tracker | Standalone FastAPI CRUD/reporting API, project-owned SQLAlchemy identity and expense schema, configured bearer-token owner scope, date/category filtering, pagination, isolated API/persistence/worker tests, SQLite demo, Dockerfile and Compose | Local API startup, health endpoint, database initialization, worker demo, and 27 project tests were verified during Day 3. Clean dependency installation, Docker/Compose, and PostgreSQL were not verified locally. **MVP implemented — clean-install acceptance pending** |
-| RAG / Agent | Ingestion/chunking, deterministic local feature-hashing retrieval, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases, offline demo and tests | Offline retrieval/evaluation is testable without credentials; offline demo does not generate an answer. Live embeddings/generation require credentials and were not exercised. **In progress** |
-| Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | Local deterministic tests pass. Redis adapter tests use an in-memory test double; live Redis integration remains unverified. **In progress** |
+| RAG / Agent | Ingestion/chunking, deterministic local feature-hashing retrieval, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases, offline demo and tests | 33 offline tests and the standalone retrieval demo passed. Grounded generation/abstention use deterministic provider doubles in tests; live embeddings/generation require credentials and remain unverified. **MVP verified — live provider unverified** |
+| Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | 24 token-bucket/Redis-adapter tests and the standalone demo passed. The full suite is blocked at Flask middleware test collection because Flask is unavailable; Redis adapter tests use an in-memory test double, and live Redis remains unverified. **In progress — middleware verification pending** |
 | Notification System | Flask API, enqueue/worker abstraction, local provider, retry/backoff, idempotency, delivery status, deterministic demo and tests | Queue, notification state and provider are in-memory; no durable broker or external delivery provider is implemented. **In progress** |
 | Chat Application | Authenticated room membership, SQLite-persisted messages/history, room-scoped WebSocket delivery, reconnect-safe client message IDs, integration tests and demo | Scoped local single-process MVP; no cross-process socket registry or multi-instance delivery. Hosted CI ran its suite; independent README-based setup/demo acceptance remains. **In progress** |
 | News Feed | Authenticated registration/login, follow graph, post creation/retrieval, SQLite persistence, deterministic newest-first cursor pagination, integration tests and demo | Scoped local MVP; no snapshot pagination, engagement ranking or distributed feed fan-out. Hosted CI ran its suite; independent README-based setup/demo acceptance remains. **In progress** |
 
 At the Day 1 baseline, the eight projects were intentionally not promoted to `Completed`: source and test presence, plus a green CI run, do not establish that every project can be independently installed, configured, started, tested, and demonstrated using only its README. The project-specific README completion work is sequenced across Days 2–5.
+## Day 4 — RAG / Agent and Rate Limiter verification
+
+The two Day 4 projects were inspected and their project READMEs were updated with project-local installation, configuration, run, test, demo, architecture, trade-off, and limitation instructions. Each now has a project-specific `requirements.txt`. No live provider or Redis service was available.
+
+| Project / check | Result | Evidence / limitation |
+|---|---|---|
+| RAG / Agent: `python -m pytest -q` from `projects/rag-agent-prototype` | **Passed** | 33 passed. Includes ingestion, retrieval, evaluation, citation validation, bounded context, abstention, and bounded-tool tests. |
+| RAG offline demo: `python demo.py` from `projects/rag-agent-prototype` | **Passed** | Printed retrieved sample passages with source IDs and explicitly labelled feature-hashing mode as offline. |
+| RAG live OpenAI demo | **Not run** | Requires `OPENAI_API_KEY`, network access, and may incur provider charges. |
+| Rate Limiter core: `python -m pytest tests/test_token_bucket.py tests/test_redis_token_bucket.py -q` from `projects/rate-limiter` | **Passed** | 24 passed. These deterministic tests cover in-process token bucket and Redis adapter behavior through an in-memory test double. |
+| Rate Limiter full suite: `python -m pytest tests -q` from `projects/rate-limiter` | **Blocked at collection** | `tests/test_flask_middleware.py` requires Flask; Flask is declared in the project requirements but could not be installed because package-index DNS/network access was unavailable. |
+| Rate Limiter deterministic demo: `python demo.py` from `projects/rate-limiter` | **Passed** | Three allowed requests, one rejected request with retry timing, then an allowed request after advancing the injected clock. |
+| Rate Limiter Flask API startup / middleware acceptance | **Not run** | Flask was unavailable. Installing pinned project dependencies was blocked by package-index DNS/network failure. |
+| Redis Lua integration against live Redis | **Not run** | Adapter tests use an atomic in-memory Redis test double; no live Redis server was available. |
+
+The local runtime was Python 3.13.5. `pip install Flask==3.1.3` was attempted but failed because package-index DNS resolution was unavailable. Therefore the Rate Limiter is not promoted to verified completion until its Flask middleware acceptance path is run in an environment with the declared dependencies. The RAG offline MVP acceptance path is verified; the optional live provider path remains unverified.
+
 ## CI configuration and evidence
 
 The default branch is `main`. The latest visible default-branch commit at the Day 1 baseline is `520d71226a8657b8e9c3d03512b45fca123f319d` (`chore(Ph2-Day-30): Finalize backend portfolio release and acceptance audit`).

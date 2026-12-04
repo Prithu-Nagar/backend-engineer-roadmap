@@ -14,20 +14,20 @@ Use only claims supported by the repository. Keep project status and limitations
 - Developed a Flask and WebSocket chat MVP with authenticated room membership, SQLite-persisted message history and room-scoped live message delivery.
 - Added reconnect-safe client message identifiers so retries return the original persisted message without duplicating room broadcasts.
 
-### Rate Limiter — implementation present; live Redis verification pending
+### Rate Limiter — core implementation present; middleware verification pending
 
-- Implemented a thread-safe token-bucket limiter with injectable time, per-key quotas, retry metadata and Flask middleware response headers.
-- Added an atomic Redis Lua-backed variant and adapter tests for shared state, TTL behavior and concurrent decisions; live Redis integration remains unverified.
+- Implemented a thread-safe token-bucket limiter with injectable time, per-key quotas, retry metadata and a Flask middleware response contract.
+- Added an atomic Redis Lua-backed variant and deterministic adapter tests for shared state, TTL behavior and concurrent decisions; the Flask middleware test was skipped because Flask was unavailable in the local verification environment, and live Redis integration remains unverified.
 
 ### Notification System — implementation present; in-memory MVP
 
 - Built a notification API and worker abstraction with provider adapters, bounded exponential retries, delivery status and idempotency-key handling.
 - Added deterministic tests for duplicate requests, transient/permanent provider failures and delivery outcomes; the current queue and provider are local in-memory demo adapters.
 
-### RAG / Agent Prototype — provider execution pending
+### RAG / Agent Prototype — offline MVP verified; live provider pending
 
 - Implemented document ingestion, metadata-aware chunking, embedding and retrieval interfaces, grounded answer generation with source allow-list checks, explicit abstention and a bounded tool registry.
-- Added deterministic retrieval evaluation (Precision@K, Recall@K and MRR) and offline tests; live OpenAI calls require credentials and were not run during this release audit.
+- Verified the offline demo and deterministic test suite, including retrieval evaluation (Precision@K, Recall@K and MRR), citation checks and abstention; live OpenAI calls require credentials and were not run.
 
 ### Task Manager / URL Shortener / Expense Tracker
 
