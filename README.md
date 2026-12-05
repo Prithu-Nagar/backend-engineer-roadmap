@@ -187,11 +187,11 @@ implementation status and honest MVP boundaries are tracked in
 | [Expense Tracker](projects/expense-tracker/README.md) | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, bearer-token owner scope, isolated tests and local worker demo; clean-install acceptance remains pending | MVP implemented — clean-install acceptance pending |
 | [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval, grounded-generation and abstention tests, bounded tools and retrieval evaluation | MVP verified — live OpenAI provider unverified |
 | [Rate Limiter](projects/rate-limiter/README.md) | In-process token bucket, Redis Lua adapter, Flask middleware and deterministic adapter tests | In progress — Flask middleware tests and live Redis integration unverified |
-| [Notification System](projects/notification-service/README.md) | API/worker workflow, local provider, retries and idempotency | In progress — adapters are in-memory |
-| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | In progress — scoped single-process MVP; independent setup/demo acceptance remains |
-| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | In progress — scoped MVP; independent setup/demo acceptance remains |
+| [Notification System](projects/notification-service/README.md) | API/worker workflow, local provider, retries and idempotency | MVP implemented — in-memory queue/provider; external integrations not implemented; independent verification pending |
+| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP implemented — single-process scope; independent setup/demo verification pending |
+| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | MVP implemented — independent setup/demo verification pending |
 
-See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “In progress” does not mean the documented MVP features are absent; it reflects outstanding independent setup/demo acceptance or explicitly documented integration gaps. The latest hosted CI run is recorded in the [portfolio release audit](projects/PORTFOLIO_RELEASE.md).
+See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “MVP implemented — verification pending” means the scoped code and documentation are present, but independent setup/test/demo evidence is not yet complete; optional external integrations remain separately identified. The latest hosted CI run is recorded in the [portfolio release audit](projects/PORTFOLIO_RELEASE.md).
 
 ---
 

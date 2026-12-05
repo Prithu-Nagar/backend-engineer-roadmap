@@ -13,9 +13,9 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 | [Expense Tracker](expense-tracker/README.md) | **MVP implemented — clean-install acceptance pending** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and local worker demo; no public budget/category routes or versioned migrations |
 | [RAG / Agent Prototype](rag-agent-prototype/README.md) | **MVP verified — live provider unverified** | Offline ingestion/retrieval demo and 33 offline tests pass; grounded generation/abstention are tested with deterministic provider doubles |
 | [Rate Limiter](rate-limiter/README.md) | **In progress — middleware verification pending** | 24 token-bucket/Redis-adapter tests pass; the full suite is blocked at Flask middleware test collection because Flask is unavailable; live Redis is unverified |
-| [Notification System](notification-service/README.md) | **In progress** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory |
-| [Chat Application](chat-application/README.md) | **In progress — scoped single-process MVP; independent setup/demo acceptance remains** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
-| [News Feed](news-feed/README.md) | **In progress — scoped MVP; independent setup/demo acceptance remains** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
+| [Notification System](notification-service/README.md) | **MVP implemented — verification pending** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory; no durable broker/provider |
+| [Chat Application](chat-application/README.md) | **MVP implemented — single-process scope; independent setup/demo verification pending** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
+| [News Feed](news-feed/README.md) | **MVP implemented — independent setup/demo verification pending** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
 
 The portfolio is not yet fully accepted: independent README-based setup,
 configuration, database, startup, test, and demo checks remain outstanding for

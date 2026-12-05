@@ -1,197 +1,111 @@
-# Notification Service — LLD
+# Notification Service
 
-## Day 63
+## 1. Overview and MVP scope
 
-This learning artifact applies Observer and Adapter patterns to a small
-notification service.
+A small Flask notification API and in-process worker demonstrating enqueueing, delivery status, bounded retries, exponential backoff, and idempotent request handling. The runnable path uses an in-memory FIFO queue/store and a local provider that records deliveries; it does not send real email, SMS, or push messages. The earlier Observer/Adapter LLD and HLD design notes remain part of this project.
 
-### Design
+## 2. Technology stack and prerequisites
 
-```text
-NotificationService
-        |
-        v
-NotificationSubject
-     /        \
-    v          v
- Audit       EmailAdapter
- Observer        |
-                 v
-          EmailProvider
-```
+- Python 3.11+ (`datetime.UTC` is used by the notification model).
+- Flask 3.1.3 for the HTTP API.
+- pytest 9.1.1 for tests (development dependency).
+- No database, Redis, broker, credentials, or network service is required.
 
-### Responsibilities
+## 3. Architecture and project structure
 
-- `NotificationService` validates the application-level notification and starts
-  the use case.
-- `NotificationSubject` manages subscribers and publishes notifications.
-- `AuditObserver` records notification events without changing the service.
-- `EmailAdapter` translates the application's observer contract to an external
-  provider interface.
-- `EmailProvider` represents provider-specific infrastructure.
+- `app.py`: Flask factory, HTTP routes, response headers, and worker wiring; entry point for the API.
+- `models.py`: notification model and lifecycle statuses.
+- `service.py`: validation, in-memory notification store, idempotency index, and thread-safe FIFO queue.
+- `worker.py`: provider invocation, transient/permanent failure classification, and bounded exponential retry.
+- `providers.py`: provider protocol and deterministic local delivery adapter.
+- `demo.py`: repeatable retry/idempotency walkthrough.
+- `lld_design.py`, `notification_system_design.md`: earlier learning/design artifacts.
+- `tests/`: API, service, worker, retry, and idempotency tests.
 
-### LLD Principles
+Flow: API enqueue -> in-memory queue -> worker -> provider adapter -> status update. The API exposes a manual `process-next` operation; it does not launch a background thread automatically.
 
-- Depend on small protocols rather than concrete integrations.
-- Keep provider-specific interfaces at the infrastructure edge.
-- Use composition to assemble the notification workflow.
-- Keep validation in the application boundary.
-- Make subscriber ownership explicit.
-- Allow additional channels to be added without changing the notification
-  service's core workflow.
+## 4. Installation
 
-### Production Considerations
-
-A production implementation would normally add:
-
-- Persistent notification and delivery state
-- Idempotency keys
-- Retry and backoff policies
-- Dead-letter handling
-- Per-provider timeouts and circuit breakers
-- Asynchronous queue-based delivery
-- Delivery metrics and structured logs
-- Template/version management
-- Tenant and recipient authorization boundaries
-
-The implementation is intentionally deterministic and provider-light so the LLD
-boundaries can be reviewed without requiring an external service.
-
----
-
-## Day 67 — Notification System Design
-
-Day 67 extends the existing Notification Service LLD into an HLD-oriented
-notification system design.
-
-Added:
-
-- `notification_system_design.md`
-
-The design covers:
-
-- API contract and asynchronous request flow
-- Transactional outbox and durable event intent
-- Message-broker and channel-worker architecture
-- At-least-once delivery and idempotency
-- Retry, backpressure, and dead-letter handling
-- Per-channel scaling and provider isolation
-- Notification/delivery state models
-- Security, observability, and capacity considerations
-
-The Day 63 Observer/Adapter LLD remains unchanged. The Day 67 artifact adds
-distributed-system boundaries around that earlier object-level design.
-
-## Runnable notification API and local worker
-
-The project now includes a runnable Flask API, notification domain model,
-in-memory enqueue service, worker abstraction, and local provider adapter.
-
-Start the API from the repository root:
+Run from this directory (`projects/notification-service`):
 
 ```bash
-python projects/notification-service/app.py
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
 ```
 
-Create a notification:
+`requirements.txt` contains only runtime dependencies. No root-level requirements file or sibling project is needed.
+
+## 5. Configuration
+
+There are no required environment variables. The API uses Flask's default development host/port (`127.0.0.1:5000`) when run directly. The worker's retry defaults are `max_attempts=3` and `base_delay=1.0` seconds; they are set in `NotificationWorker` and can be overridden when constructing it. Do not expose this unauthenticated development API to an untrusted network. No secrets are required or stored.
+
+## 6. Database and state lifecycle
+
+This MVP has no database or migration step. Notification records, idempotency keys, queue items, and local-provider deliveries live only in process memory and are lost when the process exits. Restarting the API starts with empty state. Tests create fresh service instances and do not share persisted state.
+
+## 7. Start and stop
+
+From this directory, with the virtual environment active:
 
 ```bash
-curl -X POST http://127.0.0.1:5000/notifications \\
-  -H "Content-Type: application/json" \\
-  -d '{"recipient":"person@example.com","channel":"email","message":"Hello"}'
+python app.py
 ```
 
-The API returns `202 Accepted` with the notification identifier and `queued`
-status. Inspect it with `GET /notifications/<notification_id>`. Process one
-queued item using `POST /notifications/process-next`; the local provider
-records the delivery in process memory and the notification becomes `sent`.
-Transient provider failures are retried with bounded exponential backoff; exhausted or permanent failures are captured as `failed` delivery status. Requests can include an `Idempotency-Key` header (or `idempotency_key` field) to prevent duplicate enqueueing. Reusing a key with a different payload returns `409 Conflict`. API responses also include a generated `X-Request-ID`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store` headers.
+The API listens on `http://127.0.0.1:5000`. Stop it with Ctrl+C. The API process owns its own in-memory worker; no separate worker process is started.
 
-Run focused tests:
+## 8. HTTP API usage
+
+No authentication is implemented in this learning MVP.
+
+| Method | Path | Result |
+|---|---|---|
+| `POST` | `/notifications` | Validates and enqueues a notification; returns `202`. |
+| `GET` | `/notifications/<id>` | Returns current status or `404`. |
+| `POST` | `/notifications/process-next` | Processes one queued item; returns `processed: true/false`. |
+
+Example (run in another terminal):
 
 ```bash
-python -m pytest projects/notification-service/tests -q
+curl -i http://127.0.0.1:5000/notifications -H 'Content-Type: application/json' -H 'Idempotency-Key: order-123' -d '{"recipient":"person@example.com","channel":"email","message":"Your order is ready"}'
+curl -i -X POST http://127.0.0.1:5000/notifications/process-next
 ```
 
-The current queue, notification store, and local provider are in-memory demo
-adapters. They are not durable across restarts, do not contact a real email/SMS/
-push provider. Retry and idempotency behavior is implemented for the in-memory
-demo workflow, but queue state and idempotency records are lost on restart.
+Allowed channels are `email`, `sms`, and `push`. Missing/invalid fields return `400`; reusing an idempotency key with a different payload returns `409`; unknown IDs return `404`. A repeated key with the same payload returns the original notification. Responses include `X-Request-ID`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store`.
 
+## 9. Tests
 
-## Retry and duplicate protection
-
-- `Idempotency-Key` may be supplied as an HTTP header or as `idempotency_key`
-  in the JSON request. Repeating the same key and payload returns the original
-  notification without adding another queue item; a different payload with the
-  same key returns `409 Conflict`.
-- Connection and timeout failures are treated as transient and retried up to
-  three attempts by default, with exponential delays (1s, then 2s). Permanent
-  provider errors are not retried. Exhausted requests retain `failed` status
-  and the last error; successful requests retain provider delivery identifiers.
-- The in-memory adapter demonstrates bounded retry and request deduplication,
-  not durable idempotency across restarts or exactly-once external delivery.
-
-
-## Day 24 — Delivery guarantees, queue decision, and acceptance demo
-
-### Queue choice for this MVP
-
-The runnable implementation deliberately uses Python's thread-safe
-`queue.Queue` as a **process-local FIFO queue**. It is dependency-free, makes
-enqueue/worker behavior deterministic in tests, and is sufficient for a single
-process demo. The queue is not persistent, shared across processes, bounded by
-a configured capacity, or suitable for horizontal worker scaling. Both queued
-items and the in-memory notification/idempotency stores are lost on restart.
-
-For a multi-process deployment, replace this adapter boundary with a durable
-broker (for example, RabbitMQ or Redis Streams) and persist notification and
-idempotency state in a database. Select the broker based on operational
-requirements: acknowledgement/redelivery behavior, ordering needs, retention,
-consumer-group support, dead-letter routing, throughput, and operational
-complexity. Do not treat swapping only the queue while leaving state in memory
-as a durable production implementation.
-
-### Delivery guarantee and failure window
-
-- The demo provides FIFO enqueueing and bounded retries for connection/time-out
-  failures. Retry delays are exponential and deterministic in tests.
-- Idempotency keys suppress duplicate enqueue requests while the process is
-  alive; reusing a key with a different payload is rejected.
-- Processing is **at-least-once in intent, not exactly-once delivery**. A worker
-  can call a provider successfully and then crash before recording `sent`;
-  a redelivered item could therefore send twice. Use a stable delivery key and
-  provider-side idempotency where supported.
-- Permanent provider errors are not retried. Exhausted transient failures end
-  in `failed` with the last error retained.
-- The local provider records messages in memory and does not send real email,
-  SMS, or push notifications. The current API has no authentication, durable
-  outbox, dead-letter broker, or cross-process coordination; those are explicit
-  MVP limitations.
-
-### Run the deterministic end-to-end demo
-
-From the repository root:
+From this directory:
 
 ```bash
-python projects/notification-service/demo.py
+python -m pytest tests -q
 ```
 
-The demo enqueues one request, repeats it with the same idempotency key,
-simulates one transient provider outage, retries, and prints the final delivery
-status. It uses an in-process local provider and performs no external delivery.
+The tests cover request validation/status codes, idempotency and key conflicts, local delivery, empty queues, transient retries and exponential delays, retry exhaustion, permanent failures, and queue task accounting. Tests are offline and require no external service.
 
-### Acceptance gate
+## 10. Repeatable end-to-end demo
 
-Run from the repository root:
+From this directory:
 
 ```bash
-python -m pytest projects/notification-service/tests -q
-python projects/notification-service/demo.py
+python demo.py
 ```
 
-The test suite covers API validation/status responses, duplicate request
-handling, key conflicts, successful local delivery, transient retry/backoff,
-retry exhaustion, permanent failure, and empty-queue behavior. Record actual
-command output when presenting verification; this README does not imply that a
-remote broker, external provider, or production deployment has been tested.
+The demo enqueues one email-shaped notification, repeats the same idempotency key, simulates one temporary provider outage, retries immediately using an injected no-op sleeper, and prints final status/attempt/provider ID. Expected outcome: the duplicate reuses the original ID, two worker attempts are processed (first transient failure, then success), final status is `sent`, and one local delivery is recorded. Run it again to start with fresh in-memory state.
+
+## 11. Design decisions and trade-offs
+
+The queue is Python's thread-safe `queue.Queue`; an `RLock` protects the in-memory store and idempotency index. A provider protocol keeps delivery infrastructure replaceable. Only connection/time-out exceptions are retried, using `base_delay * 2 ** (attempts - 1)`; permanent exceptions fail immediately. This keeps the demo deterministic and dependency-light, at the cost of losing state on restart and blocking the request while the worker retry path sleeps.
+
+## 12. Limitations and external integrations
+
+- Queue, state, idempotency, and provider deliveries are process-local and non-durable.
+- The API has no authentication/authorization and the worker is triggered manually.
+- The local provider records data; it is not an email/SMS/push integration.
+- There is no broker, transactional outbox, dead-letter queue, cross-process coordination, or exactly-once delivery guarantee.
+- `notification_system_design.md` describes a possible durable architecture; those broker/provider components are design material, not implemented integrations.
+
+## Related design material
+
+See [`notification_system_design.md`](notification_system_design.md) for the HLD and [`lld_design.py`](lld_design.py) for the Observer/Adapter exercise.

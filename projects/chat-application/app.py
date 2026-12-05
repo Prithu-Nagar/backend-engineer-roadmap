@@ -98,7 +98,10 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         app.config.update(config)
 
     def connect() -> sqlite3.Connection:
-        connection = sqlite3.connect(app.config["DATABASE"], timeout=10)
+        database_path = Path(app.config["DATABASE"])
+        if str(database_path) != ":memory:":
+            database_path.parent.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(str(database_path), timeout=10)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         return connection
