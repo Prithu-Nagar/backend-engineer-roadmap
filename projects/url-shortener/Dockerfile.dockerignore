@@ -1,7 +1,33 @@
+# The URL Shortener image copies only this project directory.
+**
+!projects/
+!projects/url-shortener/
+!projects/url-shortener/**
+
+# Keep generated and local-only files out of the build context.
 **/__pycache__/
 **/*.py[cod]
 **/.pytest_cache/
 **/.ruff_cache/
 **/.venv/
-.git/
-.env
+**/venv/
+**/.env
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+**/.coverage
+**/.coverage.*
+**/coverage*.xml
+**/htmlcov/
+**/.tox/
+**/.nox/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.db-shm
+**/*.db-wal
+**/*.sqlite-shm
+**/*.sqlite-wal
+**/build/
+**/dist/
+**/*.egg-info/

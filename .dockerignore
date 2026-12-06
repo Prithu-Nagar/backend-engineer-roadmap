@@ -1,18 +1,38 @@
-.git/
-.github/
-.vscode/
-.idea/
+# Keep Docker build contexts limited to the source trees copied by the
+# Task Manager and Expense Tracker Dockerfiles.
+**
+!backend/
+!backend/**
+!projects/
+!projects/task-manager/
+!projects/task-manager/**
+!projects/expense-tracker/
+!projects/expense-tracker/**
 
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.pytest_cache/
-
-.venv/
-venv/
-.env
-
-*.log
-.DS_Store
-Thumbs.db
+# Exclude generated and local-only files even inside allowed source trees.
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+**/.env
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+**/.coverage
+**/.coverage.*
+**/coverage*.xml
+**/htmlcov/
+**/.tox/
+**/.nox/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.db-shm
+**/*.db-wal
+**/*.sqlite-shm
+**/*.sqlite-wal
+**/build/
+**/dist/
+**/*.egg-info/
