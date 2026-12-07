@@ -1,5 +1,7 @@
 # Backend Engineer Roadmap
 
+![CI](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/workflows/ci.yml/badge.svg)
+
 A structured roadmap to become a Backend Engineer through consistent
 learning, hands-on coding, and project-based development.
 

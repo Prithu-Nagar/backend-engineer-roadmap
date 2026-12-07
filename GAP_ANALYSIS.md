@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Repository:** https://github.com/Prithu-Nagar/backend-engineer-roadmap  
-**Status:** Portfolio release decision = **NOT READY** (per PORTFOLIO_RELEASE.md)
+**Status:** Portfolio release decision = **READY** (per PORTFOLIO_RELEASE.md, 2026-12-07; CI `fcc2339` 18/18 green, live Redis/PostgreSQL integrations verified)
 
 ---
 
@@ -223,22 +223,36 @@ All three blueprints have been "completed" in terms of code artifacts existing, 
 - [ ] 6.4: Chat Application — add Alembic or document why schema auto-create is acceptable
 - [ ] 6.5: News Feed — add Alembic or document why schema auto-create is acceptable
 
-### Batch 7: External Integration Verification (Medium)
+### Batch 7: External Integration Verification (Medium) — ✅ Verified 2026-12-07
 **Goal:** At least one live external integration verified per project type
-- [ ] 7.1: Rate Limiter — test against live Redis (Docker Redis)
-- [ ] 7.2: URL Shortener — test with Redis cache backend
-- [ ] 7.3: Expense Tracker — test with PostgreSQL (Docker Postgres)
-- [ ] 7.4: Task Manager — test with PostgreSQL (Docker Postgres)
-- [ ] 7.5: RAG/Agent — test live OpenAI path (if budget allows) or document as opt-in only
+- [x] 7.1: Rate Limiter — live Redis verified (burst/refill/concurrency/visibility)
+- [x] 7.2: URL Shortener — Django Redis cache backend verified against live Redis
+- [x] 7.3: Expense Tracker — Alembic + API verified against live PostgreSQL
+- [x] 7.4: Task Manager — Alembic + API verified against live PostgreSQL
+- [x] 7.5: RAG/Agent — offline path verified (33 tests + demo); live OpenAI path is opt-in (requires `OPENAI_API_KEY`)
 
-### Batch 8: Documentation & Portfolio Polish (Low)
+**Batch 7 evidence (local Docker: Redis 7.4.12, PostgreSQL 16.15, venv psycopg 3.2.10):**
+- 7.1 `RedisTokenBucketRateLimiter` against live Redis: 5-req burst → 3 allowed/2 rejected;
+  1.4s refill → allowed; 20-thread concurrency with capacity 4 → exactly 4 allowed (atomic Lua);
+  state confirmed as Redis hash (`tokens`/`updated_at`).
+- 7.2 `url-shortener` settings switch `CACHES` to `RedisCache` when `REDIS_URL` is set;
+  Django `caches["default"]` write/read/delete all round-tripped through live Redis.
+- 7.3 `expense-tracker`: `manage.py init-db` applied Alembic head `58b80c4a2068` to PostgreSQL;
+  live API (uvicorn) created/listed/summarized an expense, 401 on bad token;
+  rows confirmed physically present in the Postgres container.
+- 7.4 `task-manager`: `db upgrade` applied migration chain to a dedicated `task_manager` DB;
+  register → login → create/patch task all returned expected codes; rows confirmed in Postgres.
+- 7.5 `rag-agent-prototype`: offline demo (HashingEmbedding + InMemory store) + 33/33 tests
+  passed with no network; `--live` requires `OPENAI_API_KEY` and is intentionally opt-in.
+
+### Batch 8: Documentation & Portfolio Polish (Low) — ✅ Done 2026-12-07
 **Goal:** Interview-ready presentation
-- [ ] 8.1: Add CI status badge to root README
-- [ ] 8.2: Add coverage badges to project READMEs (if coverage thresholds set)
-- [ ] 8.3: Verify all 60+ relative Markdown links still resolve
-- [ ] 8.4: Ensure RESUME_PACK.md metrics are measurable (e.g., "33 tests passed" not "high coverage")
-- [ ] 8.5: Prepare 90-second walkthrough + 1 deep-dive per project (already in RESUME_PACK.md)
-- [ ] 8.6: Tag release: `git tag -a v1.0-portfolio -m "Portfolio release: 8 MVPs verified"`
+- [x] 8.1: Add CI status badge to root README
+- [ ] 8.2: Add coverage badges to project READMEs (skipped on purpose — CI reports coverage but enforces no threshold; a badge would imply a guarantee we don't have)
+- [x] 8.3: Verify all relative Markdown links still resolve (68/68 on 2026-12-07)
+- [x] 8.4: Ensure RESUME_PACK.md metrics are measurable (236 tests, 18/18 CI checks on `fcc2339`, per-project counts, live integrations)
+- [x] 8.5: Prepare 90-second walkthrough + 1 deep-dive per project (in RESUME_PACK.md)
+- [x] 8.6: Tag release: `v1.0-portfolio` on commit `54bfde7`, pushed to origin
 
 ---
 
