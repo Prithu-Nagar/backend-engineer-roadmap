@@ -4,41 +4,10 @@ Use only claims supported by the repository. Keep project status and limitations
 
 ## Resume bullets
 
-### News Feed API — scoped MVP implementation
-
-- Built an authenticated Flask news-feed API with SQLite persistence for users, follow relationships and posts; enforced ownership and follow authorization.
-- Implemented cursor-based feed pagination with deterministic newest-first ordering and stable post-ID tie-breaking, plus focused integration tests.
-
-### Chat Application — scoped MVP implementation
-
-- Developed a Flask and WebSocket chat MVP with authenticated room membership, SQLite-persisted message history and room-scoped live message delivery.
-- Added reconnect-safe client message identifiers so retries return the original persisted message without duplicating room broadcasts.
-
-### Rate Limiter — core implementation present; middleware verification pending
-
-- Implemented a thread-safe token-bucket limiter with injectable time, per-key quotas, retry metadata and a Flask middleware response contract.
-- Added an atomic Redis Lua-backed variant and deterministic adapter tests for shared state, TTL behavior and concurrent decisions; the Flask middleware test was skipped because Flask was unavailable in the local verification environment, and live Redis integration remains unverified.
-
-### Notification System — implementation present; in-memory MVP
-
-- Built a notification API and worker abstraction with provider adapters, bounded exponential retries, delivery status and idempotency-key handling.
-- Added deterministic tests for duplicate requests, transient/permanent provider failures and delivery outcomes; the current queue and provider are local in-memory demo adapters.
-
-### RAG / Agent Prototype — offline MVP verified; live provider pending
-
-- Implemented document ingestion, metadata-aware chunking, embedding and retrieval interfaces, grounded answer generation with source allow-list checks, explicit abstention and a bounded tool registry.
-- Verified the offline demo and deterministic test suite, including retrieval evaluation (Precision@K, Recall@K and MRR), citation checks and abstention; live OpenAI calls require credentials and were not run.
-
-### Task Manager / URL Shortener / Expense Tracker
-
-The Task Manager has integrated authenticated CRUD, filtering, sorting,
-pagination, migration-backed persistence, and API tests. The URL Shortener has
-its own Django/DRF settings and entry point, migrations, persistent URL creation,
-redirect/expiry handling, analytics, and throttling tests. The Expense Tracker
-has a standalone FastAPI CRUD/reporting API, project-owned SQLAlchemy schema,
-single-configured-owner bearer-token boundary, isolated API/persistence tests,
-and a repeatable SQLite worker demo. Its clean dependency installation remains
-unverified, so the portfolio acceptance status is still pending.
+- **Task Manager and URL Shortener:** Implemented a Flask task API with JWT authentication, owner-scoped CRUD, validation, filtering, sorting, pagination and project-local migrations; built a Django/DRF URL shortener with persistent URL creation, redirects, click analytics and scoped throttling. Independent clean-clone startup/demo acceptance remains pending.
+- **Expense Tracker:** Built a standalone FastAPI expense API with SQLAlchemy persistence, Decimal-safe amounts, configured owner-scoped bearer authentication, CRUD, filtering, pagination and SQL aggregation; verified **33 local tests** and the repeatable SQLite worker demo.
+- **Chat Application and News Feed:** Implemented authenticated room membership, persistent chat history, WebSocket delivery and reconnect-safe message IDs; built an authenticated follow graph and cursor-paginated feed with deterministic newest-first ordering. Local dependency-complete walkthroughs remain pending; Chat is intentionally single-process.
+- **RAG, Rate Limiter and Notification System:** Implemented offline RAG ingestion/retrieval with source attribution, abstention and bounded tools; a token-bucket limiter with an atomic Redis Lua adapter; and a notification worker with retries, backoff and idempotency. Offline tests pass where listed in the release audit; live OpenAI/Redis and a durable notification broker/provider remain unverified or intentionally out of scope. Clean-install startup/demo walkthroughs remain pending.
 
 ## 90-second project explanation
 
@@ -46,7 +15,7 @@ unverified, so the portfolio acceptance status is still pending.
 
 I also implemented reusable backend patterns: a token-bucket rate limiter with an atomic Redis adapter, and a notification workflow with retries, idempotency and delivery state. For the RAG prototype, I separated ingestion, retrieval, generation and tool execution, with source validation and abstention when evidence is insufficient.
 
-I kept the scope honest: local MVPs are not distributed production systems, the notification adapters are in-memory, and live Redis/OpenAI integrations need separate environment-backed verification. The Task Manager and URL Shortener have integrated core API paths, while the Expense Tracker exposes a standalone API with a deliberately narrow single-owner token model and an in-process aggregation worker. Its clean-install acceptance remains pending.”
+I kept the scope honest: local MVPs are not distributed production systems, the notification adapters are in-memory, and live Redis/OpenAI integrations need separate environment-backed verification. The Task Manager and URL Shortener have integrated core API paths, while the Expense Tracker exposes a standalone API with a deliberately narrow single-owner token model and an in-process aggregation worker. All eight project test suites pass in the existing local environment, but the portfolio is an MVP collection rather than a production deployment; clean-clone acceptance remains pending.”
 
 ## Technical deep-dive prompts
 

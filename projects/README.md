@@ -8,21 +8,16 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 
 | Project | Status | Scope boundary |
 |---|---|---|
-| [Task Manager REST API](task-manager/README.md) | **In progress** | Integrated authenticated CRUD, filtering, pagination, and Task Manager-only migrations are present; local dependency installation and README-based setup/demo acceptance remain unverified |
-| [URL Shortener](url-shortener/README.md) | **In progress** | Canonical Django/DRF settings, entry point, project-local migrations and redirect lifecycle are documented; local dependency installation and README-based startup/demo acceptance remain unverified |
-| [Expense Tracker](expense-tracker/README.md) | **MVP implemented — clean-install acceptance pending** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and local worker demo; no public budget/category routes or versioned migrations |
-| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **MVP verified — live provider unverified** | Offline ingestion/retrieval demo and 33 offline tests pass; grounded generation/abstention are tested with deterministic provider doubles |
-| [Rate Limiter](rate-limiter/README.md) | **In progress — middleware verification pending** | 24 token-bucket/Redis-adapter tests pass; the full suite is blocked at Flask middleware test collection because Flask is unavailable; live Redis is unverified |
-| [Notification System](notification-service/README.md) | **MVP implemented — verification pending** | API/worker/retry/idempotency MVP exists; queue, store and local provider are in-memory; no durable broker/provider |
-| [Chat Application](chat-application/README.md) | **MVP implemented — single-process scope; independent setup/demo verification pending** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs |
-| [News Feed](news-feed/README.md) | **MVP implemented — independent setup/demo verification pending** | Authenticated follow graph, posts, deterministic ranking baseline and cursor pagination |
+| [Task Manager REST API](task-manager/README.md) | **87 tests passed — clean-clone acceptance pending** | Authenticated CRUD, ownership, validation, filtering, sorting, pagination and project-local migrations; tests ran with the existing Python 3.14 environment, while clean install/start/demo remain unverified |
+| [URL Shortener](url-shortener/README.md) | **23 tests passed — clean-clone acceptance pending** | Django/DRF settings, project-local migrations, persistent creation/redirect lifecycle, analytics and throttling; tests ran with existing dependencies, while clean install/start/demo remain unverified |
+| [Expense Tracker](expense-tracker/README.md) | **33 tests passed — clean dependency installation pending** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope and worker demo; no public budget/category routes or versioned migrations |
+| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **Offline MVP verified — clean-clone install/live provider unverified** | Offline ingestion/retrieval demo and 33 passing tests; grounded generation/abstention are tested with deterministic provider doubles |
+| [Rate Limiter](rate-limiter/README.md) | **27 tests passed — clean-clone install/live Redis pending** | Token-bucket, Redis-adapter and Flask middleware tests pass; Redis tests use an in-memory test double |
+| [Notification System](notification-service/README.md) | **9 tests passed — clean-clone install/API walkthrough pending** | Queue, store and local provider are in-memory, with no durable broker/provider |
+| [Chat Application](chat-application/README.md) | **17 tests passed — clean-clone install/WebSocket walkthrough pending** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry |
+| [News Feed](news-feed/README.md) | **11 tests passed — clean-clone install/API walkthrough pending** | Authenticated follow graph, posts, deterministic newest-first feed and cursor pagination |
 
-The portfolio is not yet fully accepted: independent README-based setup,
-configuration, database, startup, test, and demo checks remain outstanding for
-multiple projects. The Expense Tracker's local tests and API/demo paths have
-been exercised, but a clean dependency installation remains pending. The latest
-hosted CI run passed; local verification limits and project-specific gaps are recorded in
-[`PORTFOLIO_RELEASE.md`](PORTFOLIO_RELEASE.md).
+All eight project test suites passed locally under the existing Python 3.14 environment. The final release is **Not Ready** because the required clean-clone walkthrough and project-local installation/start/demo checks could not be completed. This is an evidence limitation, not a claim that implementations or tests are absent. The [portfolio release audit](PORTFOLIO_RELEASE.md) records current checks, prior clean-clone blockers, hosted CI evidence, and remaining acceptance work.
 
 ## Project entry points
 
@@ -978,13 +973,15 @@ it is treated as a production feature.
 
 ---
 
-## Post-Day-90 Project Readiness
+## Phase 2.1 Final Acceptance
 
-The roadmap's project-related learning milestones are documented, but the
-repository is not yet evidence of three finished, deployable backend products.
-Prioritize one integrated capstone (Task Manager) before expanding the project
-portfolio. Keep design exercises and standalone concept modules clearly
-labelled as such.
+The repository contains eight scoped backend MVPs, not eight production-scale
+services. Each project README documents its own installation, configuration,
+database/state lifecycle, startup, tests, repeatable demo, architecture,
+trade-offs, and limitations. Final acceptance remains blocked until a fresh
+clone can install dependencies and complete the README walkthrough for every
+project. The [release audit](PORTFOLIO_RELEASE.md#day-7-final-acceptance)
+contains the current evidence and explicit release decision.
 
 
 ---

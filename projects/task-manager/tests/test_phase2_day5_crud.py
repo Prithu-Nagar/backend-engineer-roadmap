@@ -27,6 +27,7 @@ def client():
         yield app.test_client()
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()
 
 
 def register_and_login(client, username="alice"):

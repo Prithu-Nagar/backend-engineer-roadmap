@@ -13,6 +13,24 @@ implement them with clean, well-documented code while maintaining a
 repository that demonstrates continuous learning and practical
 problem-solving.
 
+## Getting started
+
+This repository is a learning and portfolio monorepo, not a single application.
+There is no root-wide virtual environment or dependency installation to run.
+Each Phase 2 project owns its dependency manifest, configuration, database
+lifecycle, startup command, tests, and demonstration instructions.
+
+```bash
+git clone https://github.com/Prithu-Nagar/backend-engineer-roadmap.git
+cd backend-engineer-roadmap
+```
+
+To run a project, open its entry in the [project index](projects/README.md),
+change into that project's directory, and follow only its README. Do not reuse
+another project's virtual environment or local database. The Phase 1 learning
+materials are organized under `dsa/`, `leetcode/`, `python/`, `backend/`,
+`sql/`, `system-design/`, and `genai/`.
+
 ---
 
 ## Repository Goals
@@ -182,16 +200,16 @@ implementation status and honest MVP boundaries are tracked in
 
 | Project | Implementation | Status |
 |---|---|---|
-| [Task Manager REST API](projects/task-manager/README.md) | Integrated authenticated CRUD, filtering, pagination, project-local migrations and API tests; local dependency installation and README-based acceptance remain unverified | In progress |
-| [URL Shortener](projects/url-shortener/README.md) | Django/DRF settings, entry point, project-local migrations, creation/redirect lifecycle and throttling tests; local dependency installation and README-based acceptance remain unverified | In progress |
-| [Expense Tracker](projects/expense-tracker/README.md) | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, bearer-token owner scope, isolated tests and local worker demo; clean-install acceptance remains pending | MVP implemented — clean-install acceptance pending |
-| [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval, grounded-generation and abstention tests, bounded tools and retrieval evaluation | MVP verified — live OpenAI provider unverified |
-| [Rate Limiter](projects/rate-limiter/README.md) | In-process token bucket, Redis Lua adapter, Flask middleware and deterministic adapter tests | In progress — Flask middleware tests and live Redis integration unverified |
-| [Notification System](projects/notification-service/README.md) | API/worker workflow, local provider, retries and idempotency | MVP implemented — in-memory queue/provider; external integrations not implemented; independent verification pending |
-| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP implemented — single-process scope; independent setup/demo verification pending |
-| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | MVP implemented — independent setup/demo verification pending |
+| [Task Manager REST API](projects/task-manager/README.md) | Flask API with JWT authentication, owner-scoped CRUD, validation, filtering, sorting, pagination, project-local migrations and tests | MVP implemented — clean-clone install/start/demo acceptance pending |
+| [URL Shortener](projects/url-shortener/README.md) | Django/DRF URL creation and redirect lifecycle, persistence, click analytics, scoped throttling, migrations and tests; FastAPI comparison is separate | MVP implemented — clean-clone install/start/demo acceptance pending |
+| [Expense Tracker](projects/expense-tracker/README.md) | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and worker demo | Local MVP tests/demo verified — clean dependency installation pending |
+| [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval, grounded-generation and abstention tests, bounded tools and retrieval evaluation | Offline MVP verified — clean-clone install/live OpenAI provider unverified |
+| [Rate Limiter](projects/rate-limiter/README.md) | In-process token bucket, Redis Lua adapter, Flask middleware and deterministic adapter tests | Core limiter verified — clean-clone install, Flask middleware and live Redis acceptance pending |
+| [Notification System](projects/notification-service/README.md) | Flask API/worker workflow, local provider, retries, delivery status and idempotency | MVP implemented — clean-clone install/API walkthrough pending; in-memory queue/provider |
+| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP implemented — clean-clone install/WebSocket walkthrough pending; single-process scope |
+| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | MVP implemented — clean-clone install/API walkthrough pending |
 
-See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “MVP implemented — verification pending” means the scoped code and documentation are present, but independent setup/test/demo evidence is not yet complete; optional external integrations remain separately identified. The latest hosted CI run is recorded in the [portfolio release audit](projects/PORTFOLIO_RELEASE.md).
+See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “MVP implemented” describes the implemented project scope, not final portfolio acceptance. The [Day 7 release audit](projects/PORTFOLIO_RELEASE.md#day-7-final-acceptance) records the evidence, local environment blockers, hosted CI context, and current release decision.
 
 ---
 
@@ -3951,14 +3969,14 @@ this repository. The topic checkmarks above mean that the topic has learning
 material or a practical exercise in the repository; they do **not** mean that
 every technology has been deployed as a production service.
 
-The remaining work is evidence-driven independent setup, configuration,
-database, test, and demo acceptance across the eight scoped MVPs. The Task
-Manager now has integrated authenticated CRUD and pagination; the URL
-Shortener has a canonical Django/DRF runtime and redirect lifecycle; and the
-Expense Tracker now has a standalone FastAPI CRUD/reporting API with project-owned
-SQLite setup and a single-configured-owner bearer-token boundary. Its clean-install
-acceptance remains pending. The RAG, Rate Limiter, Notification, Chat, and News Feed
-projects retain their documented offline, in-memory, or single-process
-boundaries. See [projects/README.md](projects/README.md) for current project
-status and the distinction between completed learning topics and portfolio
-acceptance still to be verified.
+Phase 1 learning artifacts and the 90-day sequence are present and navigable.
+The eight Phase 2 projects now have project-local READMEs, dependency manifests,
+setup instructions, tests, demo paths, architecture decisions, and limitation
+notes. However, the final clean-clone acceptance has **not** been completed: an
+earlier attempt could not resolve GitHub or the Python package index, and a
+fresh clone with clean dependency installations has not since been verified.
+All eight project test suites now pass locally in the existing Python 3.14
+environment. This does not verify clean dependency installation or the README
+startup/demo walkthroughs. See [projects/PORTFOLIO_RELEASE.md](projects/PORTFOLIO_RELEASE.md)
+for exact evidence, environment limits, and the **NOT READY** release decision.
+Topic checkmarks represent learning artifacts, not production deployments.
