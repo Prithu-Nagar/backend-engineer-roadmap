@@ -1,15 +1,16 @@
 """API, enqueue, worker, and local-provider behavior tests."""
 
+import pytest
+
+pytest.importorskip("flask")
+
 import sys
 from pathlib import Path
-
-import pytest
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
 
-pytest.importorskip("flask")
-
+# Import from the correct module path
 from app import create_app
 from models import NotificationStatus
 from service import NotificationService

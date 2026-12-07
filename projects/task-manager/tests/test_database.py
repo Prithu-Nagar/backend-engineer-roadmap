@@ -1,6 +1,17 @@
 """Integration checks for the Task Manager database foundation."""
 
+import sys
+from pathlib import Path
+
 import pytest
+
+pytest.importorskip("flask")
+pytest.importorskip("sqlalchemy")
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_DIR))
+
+from manage import TaskManagerTestingConfig, create_task_manager_app
 from sqlalchemy import delete, inspect, text
 from sqlalchemy.exc import IntegrityError
 
@@ -37,8 +48,6 @@ def test_clean_database_initialization_creates_expected_tables(app):
 
 
 def test_migration_initializes_only_the_task_manager_schema():
-    from manage import TaskManagerTestingConfig, create_task_manager_app
-
     application = create_task_manager_app(TaskManagerTestingConfig)
     result = application.test_cli_runner().invoke(args=["db", "upgrade"])
 

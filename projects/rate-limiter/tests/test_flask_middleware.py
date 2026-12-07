@@ -1,9 +1,12 @@
 """HTTP contract and backend-failure tests for Flask rate limiting."""
 
+import pytest
+
+pytest.importorskip("flask")
+
 import sys
 from pathlib import Path
 
-import pytest
 from flask import Flask, jsonify
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

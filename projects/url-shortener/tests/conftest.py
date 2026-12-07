@@ -9,13 +9,17 @@ Day 29 focus:
 
 from __future__ import annotations
 
+import pytest
+
+pytest.importorskip("django")
+pytest.importorskip("rest_framework")
+
 import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import django
-import pytest
 from django.conf import settings
 from fastapi.testclient import TestClient
 

@@ -1,8 +1,11 @@
-"""Phase 2 Day 4 integration tests for authentication and task ownership."""
-
-from typing import ClassVar
+"""Task CRUD, filtering and pagination integration tests for the API."""
 
 import pytest
+
+pytest.importorskip("flask")
+pytest.importorskip("sqlalchemy")
+
+from typing import ClassVar
 
 from backend.app import create_app
 from backend.extensions import db

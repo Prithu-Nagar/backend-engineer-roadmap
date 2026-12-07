@@ -1,18 +1,24 @@
 """Integration tests for authenticated rooms and persisted message history."""
+
+import pytest
+
+pytest.importorskip("flask")
+pytest.importorskip("flask_sock")
+pytest.importorskip("simple_websocket")
+
 import json
 import sys
 import threading
 from contextlib import contextmanager
 from pathlib import Path
 
-import pytest
 from simple_websocket import Client as WebSocketClient
 from simple_websocket.errors import ConnectionClosed
 from werkzeug.serving import make_server
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
-pytest.importorskip("flask")
+
 from app import create_app
 
 

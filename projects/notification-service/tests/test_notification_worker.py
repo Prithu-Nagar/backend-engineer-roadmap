@@ -10,7 +10,7 @@ sys.path.insert(0, str(PROJECT_DIR))
 
 from models import NotificationStatus
 from providers import LocalNotificationProvider
-from service import NotificationService
+from service import IdempotencyConflictError, NotificationService
 from worker import NotificationWorker
 
 
@@ -127,8 +127,6 @@ def test_idempotency_key_returns_existing_notification_without_duplicate_enqueue
 
 
 def test_reusing_idempotency_key_with_different_payload_is_rejected(service):
-    from service import IdempotencyConflictError
-
     service.enqueue(
         recipient="user", channel="email", message="Hello", idempotency_key="request-1"
     )

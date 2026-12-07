@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import pytest
+
+pytest.importorskip("django")
+pytest.importorskip("rest_framework")
+
 from django.contrib.auth import get_user_model
 from django.test import Client
 from rest_framework.test import APIClient

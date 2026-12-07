@@ -1,12 +1,15 @@
 """Integration tests for authenticated users, follows, and persistent posts."""
-import sys
-from pathlib import Path
 
 import pytest
 
+pytest.importorskip("flask")
+
+import sys
+from pathlib import Path
+
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR))
-pytest.importorskip("flask")
+
 import app as news_feed_app
 from app import create_app
 

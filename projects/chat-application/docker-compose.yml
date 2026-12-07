@@ -1,0 +1,13 @@
+services:
+  chat-application:
+    build:
+      context: ../..
+      dockerfile: projects/chat-application/Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - chat_data:/app/projects/chat-application
+    restart: unless-stopped
+
+volumes:
+  chat_data:

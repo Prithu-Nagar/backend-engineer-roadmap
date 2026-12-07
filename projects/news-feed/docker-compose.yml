@@ -1,0 +1,13 @@
+services:
+  news-feed:
+    build:
+      context: ../..
+      dockerfile: projects/news-feed/Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - news_feed_data:/app/projects/news-feed
+    restart: unless-stopped
+
+volumes:
+  news_feed_data:

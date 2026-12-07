@@ -1,0 +1,9 @@
+services:
+  rag-agent:
+    build:
+      context: ../..
+      dockerfile: projects/rag-agent-prototype/Dockerfile
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    # No ports needed - runs demo and exits
+    # For interactive use: docker compose run --rm rag-agent python demo.py

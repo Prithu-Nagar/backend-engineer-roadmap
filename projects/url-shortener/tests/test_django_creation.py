@@ -7,9 +7,13 @@ SQLite database rather than the in-memory FastAPI comparison store.
 
 from __future__ import annotations
 
+import pytest
+
+pytest.importorskip("django")
+pytest.importorskip("rest_framework")
+
 from unittest.mock import patch
 
-import pytest
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from rest_framework.test import APIClient
