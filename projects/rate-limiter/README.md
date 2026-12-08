@@ -1,6 +1,6 @@
 # Rate Limiter
 
-**Status:** In-process token-bucket path and Redis adapter test-double path verified; the 24 token-bucket/Redis-adapter tests pass; the Flask middleware test module could not collect because Flask was unavailable, and live Redis integration remains unverified.
+**Status:** All three test modules — in-process token bucket, Redis Lua adapter (deterministic in-memory test double), and Flask middleware — collect and pass: 29 tests total. The automated suite is fully offline and requires no Redis server. A live-Redis integration of the real `RedisTokenBucketRateLimiter` Lua script was separately verified against a running Redis 7.4.12 (burst, refill, atomic concurrency, and cross-process key visibility); that evidence is recorded in [`projects/PORTFOLIO_RELEASE.md`](../PORTFOLIO_RELEASE.md).
 
 ## 1. Overview
 
@@ -165,14 +165,17 @@ From this project directory:
 python -m pytest tests -q
 ```
 
-The suite covers:
-- Token consumption, fractional refill, capacity ceiling, retry-after calculation, key isolation, backward-clock handling, reset, invalid policy/input, and concurrent requests.
-- Flask allowed/rejected response semantics, quota headers, fail-closed 503, fail-open behavior, and invalid middleware configuration.
-- Redis adapter invocation contract, shared state across adapter instances, TTL calculation, concurrency, key prefixes, and invalid responses using a deterministic in-memory Redis test double.
+The full suite is **29 tests** across three modules. Run a single module the same way, for example `python -m pytest tests/test_token_bucket.py -q`.
 
-No Redis server or credentials are needed for the default test suite. The Flask middleware tests require the Flask dependency installed from `requirements.txt`.
+| Module | Count | What it verifies | Runs offline? |
+|---|---|---|---|
+| `tests/test_token_bucket.py` | 9 | Token consumption, fractional refill, capacity ceiling, retry-after calculation, key isolation, backward-clock handling, reset, invalid policy/input, and concurrent requests. | Yes |
+| `tests/test_flask_middleware.py` | 5 | Flask allowed/rejected response semantics, quota headers, fail-closed 503, fail-open behavior, and invalid middleware configuration. | Yes (requires Flask from `requirements.txt`) |
+| `tests/test_redis_token_bucket.py` | 15 | Redis Lua adapter invocation contract, shared atomic state across adapter instances, TTL calculation, concurrency, key prefixes, and invalid responses. | Yes (uses a deterministic in-memory Redis test double — no Redis server needed) |
 
-For an optional live Redis smoke check, start a Redis server and use the configured client to call `limiter.allow()` twice with a capacity of one; the second call should be denied until refill. This live integration is not covered by the in-memory test double.
+All three modules run offline. The Redis-adapter tests deliberately use an in-memory test double that mirrors the Lua script's atomic read/refill/consume/update semantics; they prove the adapter contract but not a live Redis server. No Redis server or credentials are needed for the default test suite.
+
+**Live Redis integration.** A real-server run of the `RedisTokenBucketRateLimiter` Lua script (burst: 3 allowed / 2 rejected at capacity; refill after the token period; exactly 4 of 20 concurrent threads admitted at capacity 4; cross-process key visibility) was verified against live Redis 7.4.12. That evidence is recorded in [`projects/PORTFOLIO_RELEASE.md`](../PORTFOLIO_RELEASE.md). For a self-serve smoke check, start a Redis server and call `limiter.allow()` twice with a capacity of one; the second call should be denied until refill.
 
 ## 10. Repeatable end-to-end demonstration
 
@@ -195,7 +198,7 @@ For an optional live Redis smoke check, start a Redis server and use the configu
 ## 12. Limitations and external integrations
 
 - The in-process limiter is single-process only; multiple workers have independent counters.
-- Redis is an optional adapter, not an automatically provisioned service. A live Redis server integration run was not evidenced by the deterministic fake-client tests.
+- Redis is an optional adapter, not an automatically provisioned service. The committed automated tests use a deterministic fake client and do not, by themselves, prove a live Redis server; a live-Redis run of the Lua script (burst/refill/concurrency/visibility) was verified against Redis 7.4.12 and is recorded in [`projects/PORTFOLIO_RELEASE.md`](../PORTFOLIO_RELEASE.md).
 - The Redis adapter does not manage connection pools, TLS, credentials, retries, metrics, or failover. The caller owns those operational concerns.
 - The Flask demo uses an untrusted `X-Client-ID` header solely for demonstration. It is not authentication.
 - The middleware is global to the Flask app where registered; per-route policies, dynamic policy storage, and metrics are outside this MVP.

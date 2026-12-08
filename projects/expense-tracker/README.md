@@ -19,6 +19,18 @@ Implemented API workflows:
 
 The API does not expose category-management or budget endpoints. Existing category/budget CRUD and budget-progress helpers remain persistence-layer learning increments; they are not advertised as public API functionality.
 
+### Scope deviation from the original Phase 2 blueprint
+
+The original Phase 2 blueprint listed transaction CRUD, **category CRUD, and budgets** among the Expense Tracker requirements. The final MVP was intentionally scoped down: the public HTTP API exposes only expense CRUD and reporting. Category/budget management is **not exposed through the API** even though the underlying persistence exists. This is a deliberate, documented scope deviation — the original blueprint requirements are **not** marked as fully implemented, and this is recorded here rather than silently claimed as complete.
+
+| Layer | Category | Budget |
+|---|---|---|
+| **Implemented and exposed via the public API** | Filtering expenses by `category` and category totals in `/summary` | Monthly budget-progress figures are **not** exposed through the API |
+| **Implemented internally, not exposed** | `expense_categories` model + persistence helpers in `crud.py` (`create/get/update/delete_category`) | `expense_budgets` model + persistence helpers in `crud.py` (`create/get/list/update/delete_budget`) and `monthly_budget_progress` in `reporting.py` |
+| **Not implemented** | Category-management endpoints | Budget-management endpoints and a public budget-progress endpoint |
+
+The internal helpers are covered by `tests/test_crud.py` and `tests/test_reporting.py`. They exist as persistence-layer learning increments and are not advertised as public API functionality.
+
 ## 2. Technology stack and prerequisites
 
 - Python 3.11 or newer.

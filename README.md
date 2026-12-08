@@ -202,16 +202,16 @@ implementation status and honest MVP boundaries are tracked in
 
 | Project | Implementation | Status |
 |---|---|---|
-| [Task Manager REST API](projects/task-manager/README.md) | Flask API with JWT authentication, owner-scoped CRUD, validation, filtering, sorting, pagination, project-local migrations and tests | MVP implemented — clean-clone install/start/demo acceptance pending |
-| [URL Shortener](projects/url-shortener/README.md) | Django/DRF URL creation and redirect lifecycle, persistence, click analytics, scoped throttling, migrations and tests; FastAPI comparison is separate | MVP implemented — clean-clone install/start/demo acceptance pending |
-| [Expense Tracker](projects/expense-tracker/README.md) | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and worker demo | Local MVP tests/demo verified — clean dependency installation pending |
-| [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval, grounded-generation and abstention tests, bounded tools and retrieval evaluation | Offline MVP verified — clean-clone install/live OpenAI provider unverified |
-| [Rate Limiter](projects/rate-limiter/README.md) | In-process token bucket, Redis Lua adapter, Flask middleware and deterministic adapter tests | Core limiter verified — clean-clone install, Flask middleware and live Redis acceptance pending |
-| [Notification System](projects/notification-service/README.md) | Flask API/worker workflow, local provider, retries, delivery status and idempotency | MVP implemented — clean-clone install/API walkthrough pending; in-memory queue/provider |
-| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP implemented — clean-clone install/WebSocket walkthrough pending; single-process scope |
-| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | MVP implemented — clean-clone install/API walkthrough pending |
+| [Task Manager REST API](projects/task-manager/README.md) | Flask API with JWT authentication, owner-scoped CRUD, validation, filtering, sorting, pagination, project-local migrations and tests | MVP verified — acceptance complete (v1.0-portfolio); live PostgreSQL checked |
+| [URL Shortener](projects/url-shortener/README.md) | Django/DRF URL creation and redirect lifecycle, persistence, click analytics, scoped throttling, migrations and tests; FastAPI comparison is separate | MVP verified — acceptance complete (v1.0-portfolio); live Redis cache checked |
+| [Expense Tracker](projects/expense-tracker/README.md) | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope, isolated tests and worker demo | MVP verified — acceptance complete (v1.0-portfolio); live PostgreSQL checked |
+| [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval, grounded-generation and abstention tests, bounded tools and retrieval evaluation | Offline MVP verified — live OpenAI path is a documented opt-in (`OPENAI_API_KEY`), not part of acceptance |
+| [Rate Limiter](projects/rate-limiter/README.md) | In-process token bucket, Redis Lua adapter, Flask middleware and deterministic adapter tests | MVP verified — acceptance complete (v1.0-portfolio); live Redis concurrency checked |
+| [Notification System](projects/notification-service/README.md) | Flask API/worker workflow, local provider, retries, delivery status and idempotency | MVP verified — queue/state/provider intentionally in-memory (durable broker out of scope) |
+| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP verified — acceptance complete (single-process socket registry, intentional) |
+| [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | MVP verified — acceptance complete (v1.0-portfolio) |
 
-See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “MVP implemented” describes the implemented project scope, not final portfolio acceptance. The [Day 7 release audit](projects/PORTFOLIO_RELEASE.md#day-7-final-acceptance) records the evidence, local environment blockers, hosted CI context, and current release decision.
+See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “MVP verified” describes the acceptance decision recorded in the release audit, not a claim of production hardening. The [portfolio release audit](projects/PORTFOLIO_RELEASE.md) — final decision dated 2026-12-07, **READY**, tagged `v1.0-portfolio` — records the evidence: clean-clone CI on Python 3.12 and 3.14, 236 project tests, live Redis and live PostgreSQL checks, with each project's honest limitation noted above. The [Day 7 audit section](projects/PORTFOLIO_RELEASE.md#day-7-final-acceptance) is kept as the historical record of what was still pending at that time; it is superseded by the 2026-12-07 decision.
 
 ---
 
@@ -3974,11 +3974,12 @@ every technology has been deployed as a production service.
 Phase 1 learning artifacts and the 90-day sequence are present and navigable.
 The eight Phase 2 projects now have project-local READMEs, dependency manifests,
 setup instructions, tests, demo paths, architecture decisions, and limitation
-notes. However, the final clean-clone acceptance has **not** been completed: an
-earlier attempt could not resolve GitHub or the Python package index, and a
-fresh clone with clean dependency installations has not since been verified.
-All eight project test suites now pass locally in the existing Python 3.14
-environment. This does not verify clean dependency installation or the README
-startup/demo walkthroughs. See [projects/PORTFOLIO_RELEASE.md](projects/PORTFOLIO_RELEASE.md)
-for exact evidence, environment limits, and the **NOT READY** release decision.
-Topic checkmarks represent learning artifacts, not production deployments.
+notes. An earlier attempt to run a clean-clone acceptance could not resolve
+GitHub or the Python package index, so that specific step was left open at Day 90.
+It was completed on 2026-12-07 in hosted CI: the full clean-clone install and
+236-project-test suite ran green on Python 3.12 and 3.14 (`fcc2339`), with live
+Redis and live PostgreSQL integration checks added on top of the local Python 3.14
+suites. See [projects/PORTFOLIO_RELEASE.md](projects/PORTFOLIO_RELEASE.md) for
+the exact evidence and the current release decision: **READY**, tagged
+`v1.0-portfolio` (this supersedes the Day 7 "NOT READY" decision). Topic
+checkmarks represent learning artifacts, not production deployments.

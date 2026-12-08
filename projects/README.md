@@ -8,16 +8,16 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 
 | Project | Status | Scope boundary |
 |---|---|---|
-| [Task Manager REST API](task-manager/README.md) | **87 tests passed — clean-clone acceptance pending** | Authenticated CRUD, ownership, validation, filtering, sorting, pagination and project-local migrations; tests ran with the existing Python 3.14 environment, while clean install/start/demo remain unverified |
-| [URL Shortener](url-shortener/README.md) | **23 tests passed — clean-clone acceptance pending** | Django/DRF settings, project-local migrations, persistent creation/redirect lifecycle, analytics and throttling; tests ran with existing dependencies, while clean install/start/demo remain unverified |
-| [Expense Tracker](expense-tracker/README.md) | **33 tests passed — clean dependency installation pending** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope and worker demo; no public budget/category routes or versioned migrations |
-| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **Offline MVP verified — clean-clone install/live provider unverified** | Offline ingestion/retrieval demo and 33 passing tests; grounded generation/abstention are tested with deterministic provider doubles |
-| [Rate Limiter](rate-limiter/README.md) | **27 tests passed — clean-clone install/live Redis pending** | Token-bucket, Redis-adapter and Flask middleware tests pass; Redis tests use an in-memory test double |
-| [Notification System](notification-service/README.md) | **9 tests passed — clean-clone install/API walkthrough pending** | Queue, store and local provider are in-memory, with no durable broker/provider |
-| [Chat Application](chat-application/README.md) | **17 tests passed — clean-clone install/WebSocket walkthrough pending** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry |
-| [News Feed](news-feed/README.md) | **11 tests passed — clean-clone install/API walkthrough pending** | Authenticated follow graph, posts, deterministic newest-first feed and cursor pagination |
+| [Task Manager REST API](task-manager/README.md) | **87 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated CRUD, ownership, validation, filtering, sorting, pagination and project-local migrations; clean-clone CI on Python 3.12/3.14 plus live PostgreSQL verified |
+| [URL Shortener](url-shortener/README.md) | **23 tests passed — acceptance complete (v1.0-portfolio)** | Django/DRF settings, project-local migrations, persistent creation/redirect lifecycle, analytics and throttling; live Redis cache backend verified |
+| [Expense Tracker](expense-tracker/README.md) | **27 tests passed — acceptance complete (v1.0-portfolio)** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope and worker demo; live PostgreSQL verified; no public budget/category routes or versioned migrations |
+| [RAG / Agent Prototype](rag-agent-prototype/README.md) | **33 tests passed — offline MVP verified; live OpenAI opt-in** | Offline ingestion/retrieval demo and grounded generation/abstention via deterministic provider doubles; the live OpenAI path is a documented opt-in, not part of acceptance |
+| [Rate Limiter](rate-limiter/README.md) | **29 tests passed — acceptance complete (v1.0-portfolio)** | Token-bucket, Redis-adapter and Flask middleware tests; live Redis concurrency verified; the adapter unit tests use an in-memory double |
+| [Notification System](notification-service/README.md) | **17 tests passed — MVP verified; durable broker out of scope** | Queue, store and local provider are intentionally in-memory, with no durable broker/provider |
+| [Chat Application](chat-application/README.md) | **9 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry is intentional |
+| [News Feed](news-feed/README.md) | **11 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated follow graph, posts, deterministic newest-first feed and cursor pagination |
 
-All eight project test suites passed locally under the existing Python 3.14 environment. The final release is **Not Ready** because the required clean-clone walkthrough and project-local installation/start/demo checks could not be completed. This is an evidence limitation, not a claim that implementations or tests are absent. The [portfolio release audit](PORTFOLIO_RELEASE.md) records current checks, prior clean-clone blockers, hosted CI evidence, and remaining acceptance work.
+All eight project test suites passed locally under Python 3.14 (87 + 23 + 27 + 33 + 29 + 17 + 9 + 11 = 236). The clean-clone install/start/demo acceptance that was open at Day 90 was completed in hosted CI on 2026-12-07 (Python 3.12 and 3.14, commit `fcc2339`), with live Redis and live PostgreSQL checks on top. The release is **READY — tagged `v1.0-portfolio`**. The Day 7 "NOT READY" decision is retained in the audit as historical evidence only. The [portfolio release audit](PORTFOLIO_RELEASE.md) records the evidence and per-project limitation notes.
 
 ## Project entry points
 
@@ -983,6 +983,10 @@ clone can install dependencies and complete the README walkthrough for every
 project. The [release audit](PORTFOLIO_RELEASE.md#day-7-final-acceptance)
 contains the current evidence and explicit release decision.
 
+> **Superseded (2026-12-07):** the blocked acceptance above was completed in
+> hosted CI — clean-clone install and all 236 tests on Python 3.12/3.14, plus
+> live Redis and live PostgreSQL. The current decision is **READY**
+> (`v1.0-portfolio`); this section is retained as the Day 7 sprint record only.
 
 ---
 
@@ -994,6 +998,12 @@ in `rate-limiter/redis_token_bucket.py` that uses an atomic Lua decision and Red
 server time. Flask middleware exposes quota headers and explicit 429/503
 semantics. The in-process adapter remains process-local; live Redis integration
 and local Flask middleware acceptance are still pending verification.
+
+> **Superseded (2026-12-07):** live Redis was verified in hosted CI (burst/
+> refill/atomic concurrency/cross-process visibility, commit `fcc2339`), and the
+> full suite is green. The pending-verification line above is the Day 7 record
+> and is no longer the current status — the project is part of the **READY**
+> (`v1.0-portfolio`) acceptance.
 
 
 ## Chat Application — Runnable MVP

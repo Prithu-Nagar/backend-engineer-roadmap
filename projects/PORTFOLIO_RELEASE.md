@@ -24,8 +24,6 @@ Honest-scope note retained from Day 7: these are local MVPs, not production depl
 
 ## Final project assessment
 
-## Final project assessment
-
 | Project | Evidence present in repository | Current assessment / honest status |
 |---|---|---|
 | Task Manager | Flask application factory and shared backend modules, SQLAlchemy models, Task Manager-only Alembic migrations and SQLite database path, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live PostgreSQL verified 2026-12-07** (migration chain + register/login/CRUD over the API). **MVP verified — acceptance complete** |
@@ -76,11 +74,13 @@ The local runtime was Python 3.13.5. `pip install Flask==3.1.3` was attempted bu
 
 ## CI configuration and evidence
 
-The public repository default branch is `main`. The latest visible hosted run is [CI #96](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47478670635), triggered by commit `d8b7eec`. GitHub reports the run as **Success**; its run page shows the Docker build job succeeded in 26 seconds. The run page also reports Node.js 20 deprecation warnings for the action versions used by that run.
+The public repository default branch is `main`. The workflow source is [`.github/workflows/ci.yml`](https://github.com/Prithu-Nagar/backend-engineer-roadmap/blob/main/.github/workflows/ci.yml).
 
-Important scope distinction: the workflow file at commit `d8b7eec` is not the same as the current `main` workflow file in the uploaded snapshot. At `d8b7eec`, the workflow used `actions/checkout@v4` / `actions/setup-python@v5`, a shared dependency installation, a consolidated test job, and a Task Manager/Expense Tracker image build. The current `main` workflow uses `actions/checkout@v7` / `actions/setup-python@v7`, installs each project's declared requirements in its own matrix entry, adds a separate Ruff/pip-audit job, validates Compose, and builds three project images. I could not verify a hosted run of this newer workflow from the available run history. Therefore CI #96 is genuine historical green evidence, but it is **not proof that the current workflow or current uploaded snapshot passed all its newly configured gates**.
+**Latest verified run — CI #106 ([run 47833069318](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47833069318))** on commit `b1edc4b` (2026-12-07, the current `main` HEAD): **Success**, 18/18 jobs — the 16-job test matrix (8 projects × Python 3.12/3.14), "Lint and dependency security" (Ruff + pip-audit), and "Validate Compose and build project images". This is a run of the *current* `main` workflow (checkout@v7, per-project dependency matrix, Compose validation, three image builds), so it verifies every gate the release decision now rests on. Independently re-verified against the public GitHub Actions API on 2026-12-08.
 
-The latest workflow source is available at [`.github/workflows/ci.yml`](https://github.com/Prithu-Nagar/backend-engineer-roadmap/blob/main/.github/workflows/ci.yml). A new default-branch run is required to verify the current matrix, quality, audit, Compose, and build steps.
+**Prior verified run — CI #99 ([run 47775745934](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47775745934))** on commit `fcc2339` (2026-12-07): **Success**, 18/18 jobs. `fcc2339` is the commit the Day 7 live-integration batch and the `v1.0-portfolio` tag reference; CI #106 on the later commit `b1edc4b` is the newest green run of the same workflow.
+
+**Historical — CI #96 ([run 47478670635](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47478670635))** on commit `d8b7eec`: **Success**, but on an *older* workflow (`actions/checkout@v4` / `setup-python@v5`, a shared dependency install, a consolidated test job, and a Task Manager/Expense Tracker image build). Retained as early green evidence only; it predates the current workflow and is not what the release decision is based on.
 
 ## Historical local checks attempted
 
