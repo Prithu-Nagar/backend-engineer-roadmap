@@ -128,3 +128,27 @@ SQLite provides durable local history without an external service; schema setup 
 - No presence, typing indicators, read receipts, edits/deletes, moderation, or slow-consumer backpressure.
 - Tokens have no refresh/revocation endpoint; use TLS and managed secrets in a real deployment.
 - SQLite and Flask's development server are local MVP choices, not production deployment infrastructure.
+
+## 13. Deployment (Render)
+
+The service is deployed on Render as a persistent Web Service (WebSockets need a live process, so it cannot run on static/serverless hosts).
+
+- Repository: `backend-engineer-roadmap`, **Root Directory** `projects/chat-application`
+- Build Command: `pip install -r requirements.txt gunicorn eventlet`
+- Start Command: `gunicorn --worker-class eventlet --workers 1 --bind 0.0.0.0:$PORT 'app:create_app'`
+- Health Check Path: `/health`
+- Env vars: `CHAT_SECRET_KEY` (random 64-hex; **required** outside local dev). Optional `CHAT_DATABASE` (default: `chat.sqlite3` beside `app.py`).
+
+Two settings are not optional:
+
+- **`--worker-class eventlet`** — Flask-Sock speaks the WebSocket protocol; gunicorn's default `sync` workers cannot handle the upgrade, so live chat silently dies while REST still works.
+- **`--workers 1`** — connected sockets live in a process-local registry; with 2+ workers, two tabs may land on different workers and never see each other's messages.
+
+Notes: `app.py` has no module-level `app` instance, so the start target is the factory form `'app:create_app'` (gunicorn supports callables). There is intentionally **no root route** — `GET /` returning 404 is expected for this API/WS service. The SQLite file lives on Render's ephemeral disk, so users, rooms, and messages reset on redeploy (a demo-grade trade-off, see section 12).
+
+**Live:** <https://chat-application-4whf.onrender.com>
+
+No UptimeRobot keepalive monitor is attached to this service (unlike the other
+Render services): the app has no landing UI — it is driven through
+register/login, and `GET /` intentionally 404s — so a free-tier cold start is
+not user-visible on any portfolio page.
