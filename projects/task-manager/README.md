@@ -36,6 +36,7 @@ Important files:
 - `tests/` — Task Manager tests, including API integration, authentication, validation, pagination, and isolated migration checks.
 - `authorization.py`, `jwt_authentication.py`, `schemas.py`, `validation.py`, `pagination.py`, and the other day-labelled modules — focused learning/reference exercises; only the modules wired through the shared Flask app participate in the live API.
 - `requirements.txt` — dependencies required by this project and its test suite.
+- `Dockerfile` — container build: installs the project dependencies, copies the shared `backend/` modules, runs `flask --app manage:app db upgrade`, and starts Gunicorn on port 5000.
 - `../..` `backend/` — shared Flask application modules and SQLAlchemy models used by the runner. `backend/` is not another Phase 2 project.
 
 The app factory retains its repository-level migration default for other backend exercises. This project's runner explicitly selects `projects/task-manager/migrations` and a project-local SQLite database, avoiding shared Expense Tracker schema/data.
@@ -137,6 +138,8 @@ The response contains `access_token`, `token_type` (`Bearer`), and `expires_in`.
 | `GET /api/tasks/<id>` | Retrieve one visible task. |
 | `PATCH /api/tasks/<id>` | Partially update a visible task. |
 | `DELETE /api/tasks/<id>` | Delete a visible task; returns `204`. |
+| `GET /api/tasks/search` | Search task titles via the `query` parameter (at most 200 characters); regular users see their own titles, administrators see all. |
+| `GET /api/paginated-tasks` | Demo pagination endpoint returning sample tasks. |
 
 Example create request:
 
@@ -171,7 +174,7 @@ The suite covers the integrated Flask API, authentication and ownership, CRUD, v
 2. Initialize the local database with `flask --app manage:app db upgrade`.
 3. Start the server with `flask --app manage:app run --host 127.0.0.1 --port 5000`.
 4. Register `alice` using the registration request above, then log in and copy the returned token.
-5. Create a task using the create request above. Record its returned `task.id`.
+5. Create a task using the create request above. Record the id of the returned `task` object.
 6. List tasks with `GET /api/tasks/?status=pending&page=1&per_page=10` and the bearer token; the created task should appear with pagination metadata.
 7. Retrieve it with `GET /api/tasks/<id>`, update its status with `PATCH` and `{"status":"completed"}`, then delete it with `DELETE`. Confirm the final response is `204` and a subsequent retrieve returns `404`.
 8. Stop the server with `Ctrl+C`. For a clean repeat, reset only the local demo database using the instructions in the database section.

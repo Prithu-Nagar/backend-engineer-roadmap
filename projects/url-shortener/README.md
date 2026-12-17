@@ -9,7 +9,7 @@ A small FastAPI implementation is retained as a framework-comparison exercise. I
 ## 2. Technology stack and prerequisites
 
 - Python 3.12 or newer (the Docker image uses Python 3.12).
-- Django 6.1.1 and Django REST Framework 3.18.2.
+- Django 6.1.4 and Django REST Framework 3.18.2.
 - SQLite by default; PostgreSQL and Redis are optional integrations.
 - FastAPI and HTTPX are included for the comparison implementation and its tests.
 - pytest 9.1 and Gunicorn.
@@ -34,7 +34,11 @@ Important files:
 - `settings.py` — environment-based Django, database, host, and DRF throttle settings.
 - `urls.py`, `views.py`, `serializers.py`, `permissions.py` — route registration, API/redirect behaviour, validation/representation, and owner checks.
 - `models.py`, `migrations/` — persistent URL model and project-local migration history.
+- `wsgi.py` — WSGI entry point that bootstraps the `url_shortener` package; used by Gunicorn in the container.
+- `validation.py` — reusable URL scheme/host checks used by the serializer.
+- `admin.py`, `apps.py` — Django admin registration for the model and the `URLShortenerConfig` app configuration.
 - `fastapi_app.py` — in-memory FastAPI comparison only.
+- `docker-compose.yml` — optional container path running the app with PostgreSQL and Redis.
 - `tests/` — Django persistence/redirect/throttle tests plus FastAPI comparison tests.
 - `requirements.txt` — project dependencies, including the comparison test dependencies.
 
@@ -104,7 +108,7 @@ The pytest fixtures migrate an isolated in-memory SQLite database and flush it b
 python manage.py runserver 127.0.0.1:8000
 ```
 
-The Django API and redirect endpoint are available at `http://127.0.0.1:8000`. Stop the development server with `Ctrl+C`. The FastAPI comparison is not started by this command; to run it separately use `uvicorn fastapi_app:app --host 127.0.0.1 --port 8001` from this directory.
+The Django API and redirect endpoint are available at `http://127.0.0.1:8000`. Stop the development server with `Ctrl+C`. The FastAPI comparison is not started by this command; to run it separately use `uvicorn fastapi_app:app --host 127.0.0.1 --port 8001` from this directory (`uvicorn` is a FastAPI extra, so install it explicitly with `python -m pip install uvicorn`).
 
 ## 8. API usage
 

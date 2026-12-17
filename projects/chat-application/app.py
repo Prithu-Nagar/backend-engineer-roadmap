@@ -15,7 +15,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Any
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, render_template, request
 from flask_sock import Sock
 from simple_websocket.errors import ConnectionClosed
 
@@ -426,6 +426,10 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
                     sockets.discard(ws)
                     if not sockets:
                         room_sockets.pop(room_id, None)
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
 
     @app.get("/health")
     def health():

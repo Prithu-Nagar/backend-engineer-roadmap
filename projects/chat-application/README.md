@@ -15,6 +15,7 @@ An authenticated, single-process chat MVP combining a Flask REST API, SQLite mes
 ## 3. Architecture and project structure
 
 - `app.py`: Flask application factory, SQLite schema initialization, authentication, room/message REST routes, and WebSocket lifecycle; application entry point.
+- `templates/index.html`, `static/style.css`, `static/app.js`: a thin dark-theme demo UI served by the same service, so two people can register, share a room, and watch live WebSocket messages.
 - `architecture.md`: component diagram, schema, request flows, guarantees, and limitations.
 - `tests/test_chat_api.py`: REST, persistence, authorization, WebSocket broadcast, and reconnect-idempotency integration tests.
 - `requirements.txt` and `requirements-dev.txt`: project-local runtime and test dependencies.
@@ -63,6 +64,7 @@ Authentication uses `Authorization: Bearer <access_token>` for REST routes. Pass
 
 | Method | Path | Purpose |
 |---|---|---|
+| `GET` | `/` | Demo UI (HTML page). |
 | `POST` | `/auth/register`, `/auth/login` | Register and obtain a token. |
 | `POST` | `/rooms` | Create a room; creator becomes owner/member. |
 | `GET` | `/rooms` | List the caller's rooms. |
@@ -144,11 +146,8 @@ Two settings are not optional:
 - **`--worker-class eventlet`** — Flask-Sock speaks the WebSocket protocol; gunicorn's default `sync` workers cannot handle the upgrade, so live chat silently dies while REST still works.
 - **`--workers 1`** — connected sockets live in a process-local registry; with 2+ workers, two tabs may land on different workers and never see each other's messages.
 
-Notes: `app.py` has no module-level `app` instance, so the start target is the factory form `'app:create_app'` (gunicorn supports callables). There is intentionally **no root route** — `GET /` returning 404 is expected for this API/WS service. The SQLite file lives on Render's ephemeral disk, so users, rooms, and messages reset on redeploy (a demo-grade trade-off, see section 12).
+Notes: `app.py` has no module-level `app` instance, so the start target is the factory form `'app:create_app'` (gunicorn supports callables). `GET /` now serves the demo UI (`templates/index.html` plus `static/style.css` and `static/app.js`); all other 404/health/worker/eventlet notes stand. The SQLite file lives on Render's ephemeral disk, so users, rooms, and messages reset on redeploy (a demo-grade trade-off, see section 12).
 
 **Live:** <https://chat-application-4whf.onrender.com>
 
-No UptimeRobot keepalive monitor is attached to this service (unlike the other
-Render services): the app has no landing UI — it is driven through
-register/login, and `GET /` intentionally 404s — so a free-tier cold start is
-not user-visible on any portfolio page.
+No UptimeRobot keepalive monitor is attached to this service yet. Since the service now has a landing UI at `GET /`, a keepalive may make sense to soften free-tier cold starts — an out-of-scope follow-up for this repo.

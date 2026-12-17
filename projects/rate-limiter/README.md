@@ -169,9 +169,9 @@ The full suite is **29 tests** across three modules. Run a single module the sam
 
 | Module | Count | What it verifies | Runs offline? |
 |---|---|---|---|
-| `tests/test_token_bucket.py` | 9 | Token consumption, fractional refill, capacity ceiling, retry-after calculation, key isolation, backward-clock handling, reset, invalid policy/input, and concurrent requests. | Yes |
+| `tests/test_token_bucket.py` | 12 | Token consumption, fractional refill, capacity ceiling, retry-after calculation, key isolation, backward-clock handling, reset, invalid policy/input, and concurrent requests. | Yes |
 | `tests/test_flask_middleware.py` | 5 | Flask allowed/rejected response semantics, quota headers, fail-closed 503, fail-open behavior, and invalid middleware configuration. | Yes (requires Flask from `requirements.txt`) |
-| `tests/test_redis_token_bucket.py` | 15 | Redis Lua adapter invocation contract, shared atomic state across adapter instances, TTL calculation, concurrency, key prefixes, and invalid responses. | Yes (uses a deterministic in-memory Redis test double — no Redis server needed) |
+| `tests/test_redis_token_bucket.py` | 12 | Redis Lua adapter invocation contract, shared atomic state across adapter instances, TTL calculation, concurrency, key prefixes, and invalid responses. | Yes (uses a deterministic in-memory Redis test double — no Redis server needed) |
 
 All three modules run offline. The Redis-adapter tests deliberately use an in-memory test double that mirrors the Lua script's atomic read/refill/consume/update semantics; they prove the adapter contract but not a live Redis server. No Redis server or credentials are needed for the default test suite.
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- view: AUTH (shown when no session) -->
+  <section id="auth-view">
+    <div class="auth-tabs" role="tablist">
+      <button id="tab-login" class="tab active" role="tab">Sign in</button>
+      <button id="tab-register" class="tab" role="tab">Register</button>
+    </div>
+
+    <form id="login-form">
+      <label for="login-username">Username</label>
+      <input id="login-username" autocomplete="username" required>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <form id="register-form" hidden>
+      <label for="reg-username">Username</label>
+      <input id="reg-username" autocomplete="username" required>
+      <p class="hint">3–40 characters.</p>
+      <label for="reg-password">Password</label>
+      <input id="reg-password" type="password" autocomplete="new-password" required>
+      <p class="hint">At least 8 characters.</p>
+      <button type="submit">Register</button>
+    </form>
+
+    <p id="auth-error" role="alert"></p>
+  </section>
+
+  <!-- view: APP (shown when logged in) -->
+  <div id="app-view" hidden>
+    <aside>
+      <header class="side-head">
+        <div>
+          <span class="dim">Signed in as</span> <b id="who"></b>
+          <span class="mono dim" id="user-id"></span>
+        </div>
+        <button id="sign-out">Sign out</button>
+      </header>
+
+      <div class="rooms-head">
+        <span>Rooms</span>
+        <button id="new-room-btn">+ Create room</button>
+      </div>
+      <ul id="room-list"></ul>
+
+      <div class="helper-card">
+        <h2>Try it with two people</h2>
+        <ol>
+          <li>In a second tab (or incognito window), register a second user — note their user ID, shown next to your name.</li>
+          <li>If you own the room, paste their ID into “Add user #id” in the room header.</li>
+          <li>Now message in both tabs — it arrives live on both, no refresh.</li>
+        </ol>
+        <p>Refreshing either tab still shows the full history; messages are in the database.</p>
+      </div>
+
+      <footer class="footnote">
+        Demo: SQLite data resets on deploy. Single-worker service — live chat
+        works within this one service.
+      </footer>
+    </aside>
+
+    <main>
+      <div id="room-empty">
+        Pick a room or create one.<br>
+        <span class="dim">Another user wants to join? If you own the room, add them from the room header.</span>
+      </div>
+
+      <section id="room-view" hidden>
+        <header class="room-head">
+          <span class="dim">#</span><span id="room-name"></span>
+          <span class="mono dim">· room</span><span id="room-id" class="mono"></span>
+          <input id="add-member" placeholder="user id" aria-label="User ID to add">
+          <button id="add-member-btn">Add user</button>
+        </header>
+
+        <div id="messages" aria-live="polite"></div>
+        <button id="load-older" hidden>Load earlier messages</button>
+
+        <form id="composer">
+          <input id="msg-body" maxlength="4000" placeholder="Say something…" aria-label="Message body">
+          <button type="submit">Send</button>
+        </form>
+        <div id="conn-status"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="banner" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

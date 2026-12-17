@@ -54,6 +54,9 @@ expense-tracker/
 ├── async_processing.py         # local in-process aggregation worker
 ├── demo.py                      # repeatable SQLite + worker demonstration
 ├── schema.sql                   # PostgreSQL reference schema
+├── alembic.ini                  # migration configuration
+├── alembic/
+│   └── versions/58b80c4a2068_initial_schema.py  # initial schema migration
 ├── tests/
 │   ├── test_api.py              # HTTP acceptance and validation tests
 │   ├── test_crud.py             # persistence, ownership, and transaction tests
@@ -143,7 +146,7 @@ Initialize tables and the configured owner:
 python manage.py init-db
 ```
 
-This uses SQLAlchemy metadata to create any missing tables and seeds the configured owner. It is an idempotent bootstrap operation, not a versioned Alembic migration system. `schema.sql` is the PostgreSQL reference DDL; it is not automatically executed by the SQLite bootstrap.
+Runs Alembic migrations (`alembic upgrade head`) against the configured database, then seeds the configured owner if missing. It is idempotent and safe to rerun. `schema.sql` is the PostgreSQL reference DDL; it is not automatically executed by the SQLite bootstrap.
 
 To use PostgreSQL, install the driver, set `DATABASE_URL`, create the database/user with appropriate permissions, and run `python manage.py init-db`:
 
@@ -229,7 +232,7 @@ curl "http://127.0.0.1:8000/api/v1/expenses/summary?start_date=2025-01-01&end_da
   -H "Authorization: Bearer $EXPENSE_TRACKER_API_TOKEN"
 ```
 
-Returns a decimal-string total, expense count, and stable category totals.
+Returns a decimal-string total, expense count, and stable category totals. An optional `category` query parameter narrows the summary to one category.
 
 ### Validation and error semantics
 
@@ -289,12 +292,12 @@ It seeds one sample expense only when the demo owner has no expenses, then runs 
 - Monetary values use `Decimal` and `NUMERIC(12, 2)`; API amounts are serialized as strings to avoid binary-float ambiguity.
 - A configured bearer token maps to one configured owner. This keeps owner scoping testable without pretending that a complete registration, password, or token-issuance subsystem exists.
 - Reporting uses SQL aggregation over persisted rows. The async worker moves blocking aggregation to a thread but remains in-process and memory-backed.
-- `schema.sql` documents PostgreSQL DDL; local SQLite setup uses SQLAlchemy `create_all`.
+- `schema.sql` documents PostgreSQL DDL; the app's startup path creates missing tables with SQLAlchemy `create_all` on a fresh SQLite file, while `python manage.py init-db`/`migrate` run the versioned Alembic migrations for schema evolution.
 
 ## 12. Limitations and future improvements
 
 - Authentication is a single configured bearer token/owner mapping, not multi-user registration, password management, token rotation, or role-based access control.
-- The bootstrap is `create_all`, not versioned migrations; production schema evolution needs Alembic migrations.
+- The HTTP startup path uses `create_all` for schema creation; versioned schema evolution goes through the Alembic migrations run by `python manage.py init-db`/`migrate`.
 - The async queue is in-memory and loses pending jobs on process exit; it is not a durable broker or distributed worker.
 - Redis caching, cache-aside examples, reliability examples, observability helpers, and LLD pattern modules are separate learning artifacts. The Redis and float-based examples are not on the canonical monetary request path and must not be used for persisted money without Decimal-safe conversion and invalidation design.
 - Category/budget persistence helpers exist, but category/budget management is not exposed through the HTTP API.
