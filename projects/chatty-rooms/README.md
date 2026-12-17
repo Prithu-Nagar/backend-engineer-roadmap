@@ -24,7 +24,7 @@ REST and WebSocket handlers share the same SQLite database. Messages are committ
 
 ## 4. Installation
 
-Run from `projects/chat-application` (not the repository root):
+Run from `projects/chatty-rooms` (not the repository root):
 
 ```bash
 python -m venv .venv
@@ -46,7 +46,7 @@ Set a long random `CHAT_SECRET_KEY` and keep it out of source control. The fallb
 
 ## 6. Database lifecycle
 
-The application creates the SQLite database, tables, indexes, and the `client_message_id` compatibility column when `create_app()` runs. No separate migration command or seed data is required. The default file is `projects/chat-application/chat.sqlite3` when launched from any working directory. To use an isolated database, set `CHAT_DATABASE` to a new path; parent directories are created. To reset, stop the server and delete the selected SQLite file (and any `-wal`/`-shm` sidecars). Tests use a fresh `tmp_path` database per test.
+The application creates the SQLite database, tables, indexes, and the `client_message_id` compatibility column when `create_app()` runs. No separate migration command or seed data is required. The default file is `projects/chatty-rooms/chat.sqlite3` when launched from any working directory. To use an isolated database, set `CHAT_DATABASE` to a new path; parent directories are created. To reset, stop the server and delete the selected SQLite file (and any `-wal`/`-shm` sidecars). Tests use a fresh `tmp_path` database per test.
 
 ## 7. Start and stop
 
@@ -135,7 +135,7 @@ SQLite provides durable local history without an external service; schema setup 
 
 The service is deployed on Render as a persistent Web Service (WebSockets need a live process, so it cannot run on static/serverless hosts).
 
-- Repository: `backend-engineer-roadmap`, **Root Directory** `projects/chat-application`
+- Repository: `backend-engineer-roadmap`, **Root Directory** `projects/chatty-rooms`
 - Build Command: `pip install -r requirements.txt`
 - Start Command: set in the Render dashboard to the line in the `Procfile` in this directory — `gunicorn --worker-class gevent --workers 1 --bind 0.0.0.0:$PORT 'app:create_app()'`
 - Health Check Path: `/health`
@@ -148,6 +148,6 @@ Two settings are not optional:
 
 Notes: `app.py` has no module-level `app` instance, so the start target is the factory form `'app:create_app()'` (gunicorn supports callables). `GET /` now serves the demo UI (`templates/index.html` plus `static/style.css` and `static/app.js`); all other 404/health/worker notes stand. The SQLite file lives on Render's ephemeral disk, so users, rooms, and messages reset on redeploy (a demo-grade trade-off, see section 12).
 
-**Live:** <https://chat-application-4whf.onrender.com>
+**Live:** <https://chatty-rooms-4whf.onrender.com>
 
 No UptimeRobot keepalive monitor is attached to this service yet. Since the service now has a landing UI at `GET /`, a keepalive may make sense to soften free-tier cold starts — an out-of-scope follow-up for this repo.
