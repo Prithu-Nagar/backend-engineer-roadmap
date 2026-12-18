@@ -14,7 +14,7 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 | [RAG / Agent Prototype](rag-agent-prototype/README.md) | **33 tests passed — offline MVP verified; live OpenAI opt-in** | Offline ingestion/retrieval demo and grounded generation/abstention via deterministic provider doubles; the live OpenAI path is a documented opt-in, not part of acceptance |
 | [Rate Limiter](rate-limiter/README.md) | **29 tests passed — acceptance complete (v1.0-portfolio)** | Token-bucket, Redis-adapter and Flask middleware tests; live Redis concurrency verified; the adapter unit tests use an in-memory double |
 | [Notification System](notification-service/README.md) | **17 tests passed — MVP verified; durable broker out of scope** | Queue, store and local provider are intentionally in-memory, with no durable broker/provider |
-| [Chat Application](chat-application/README.md) | **9 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry is intentional |
+| [Chatty Rooms](chatty-rooms/README.md) | **9 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry is intentional |
 | [News Feed](news-feed/README.md) | **11 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated follow graph, posts, deterministic newest-first feed and cursor pagination |
 
 All eight project test suites passed locally under Python 3.14 (87 + 23 + 27 + 33 + 29 + 17 + 9 + 11 = 236). The clean-clone install/start/demo acceptance that was open at Day 90 was completed in hosted CI on 2026-12-07 (Python 3.12 and 3.14, commit `fcc2339`), with live Redis and live PostgreSQL checks on top. The release is **READY — tagged `v1.0-portfolio`**. The Day 7 "NOT READY" decision is retained in the audit as historical evidence only. The [portfolio release audit](PORTFOLIO_RELEASE.md) records the evidence and per-project limitation notes.
@@ -29,7 +29,7 @@ All eight project test suites passed locally under Python 3.14 (87 + 23 + 27 + 3
 | RAG / Agent | [Offline demo](rag-agent-prototype/demo.py) | [README architecture](rag-agent-prototype/README.md) |
 | Rate Limiter | [API demo](rate-limiter/api_demo.py) | [Design pseudocode](rate-limiter/design_pseudocode.md) |
 | Notification System | [Local demo](notification-service/demo.py) | [System design](notification-service/notification_system_design.md) |
-| Chat Application | [Flask/WebSocket app](chat-application/app.py) | [Architecture](chat-application/architecture.md) |
+| [Chatty Rooms](chatty-rooms/README.md) | [Architecture](chatty-rooms/README.md) |
 | News Feed | [Flask app](news-feed/app.py) | [Architecture](news-feed/architecture.md) |
 
 ## Release artifacts
@@ -824,8 +824,8 @@ milestone.
 
 Added:
 
-- `projects/chat-application/README.md`
-- `projects/chat-application/architecture.md`
+- `projects/chatty-rooms/README.md`
+- `projects/chatty-rooms/architecture.md`
 
 The artifact documents:
 
@@ -838,7 +838,7 @@ The artifact documents:
 - Reliability and implementation boundaries
 
 The architecture artifact remains the design reference and complements the
-standalone Chat Application HLD in `system-design/chat-application-hld.md`.
+standalone Chatty Rooms HLD in `system-design/chatty-rooms-hld.md`.
 The Phase 2 implementation adds authenticated rooms, durable SQLite messages,
 paginated history, WebSocket send/broadcast, and reconnect-safe idempotency.
 The current MVP is single-process; see the project README and architecture
@@ -1014,6 +1014,6 @@ and room-scoped WebSocket delivery. Stable client message IDs make REST and
 WebSocket retries idempotent. The local connection registry is process-local;
 cross-instance fan-out and slow-consumer backpressure remain out of scope.
 
-See `projects/chat-application/README.md` for setup, demo, API contract, tests,
-and known limitations, and `projects/chat-application/architecture.md` for
+See `projects/chatty-rooms/README.md` for setup, demo, API contract, tests,
+and known limitations, and `projects/chatty-rooms/architecture.md` for
 the implemented component boundaries and message flows.

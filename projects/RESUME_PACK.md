@@ -35,7 +35,7 @@ I kept the scope honest: local MVPs are not distributed production systems, the 
 - [Portfolio status and audit](PORTFOLIO_RELEASE.md)
 - [All project entry points](README.md)
 - [News Feed README](news-feed/README.md)
-- [Chat Application README](chat-application/README.md)
+- [Chat Application README](chatty-rooms/README.md)
 - [Rate Limiter README](rate-limiter/README.md)
 - [Notification System README](notification-service/README.md)
 - [RAG / Agent README](rag-agent-prototype/README.md)

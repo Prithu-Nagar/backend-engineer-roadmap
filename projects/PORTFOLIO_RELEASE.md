@@ -94,7 +94,7 @@ The uploaded snapshot was inspected in a Python 3.13.5 environment. A fresh `git
 | RAG / Agent: `python -m pytest -q projects/rag-agent-prototype` | **Passed** | 33 passed. |
 | Rate Limiter: `python -m pytest -q tests` from `projects/rate-limiter` | **Blocked at collection** | Flask is unavailable. The isolated core command `python -m pytest -q tests/test_token_bucket.py tests/test_redis_token_bucket.py` passed **24 tests**. |
 | Notification System: `python -m pytest -q projects/notification-service/tests` | **Passed with skip** | 8 passed, 1 skipped. |
-| Chat Application: `python -m pytest -q projects/chat-application/tests` | **Blocked** | Test collection failed because `simple_websocket` is not installed. |
+| Chatty Rooms: `python -m pytest -q projects/chatty-rooms/tests` | **Blocked** | Test collection failed because `simple_websocket` is not installed. |
 | News Feed: `python -m pytest -q` from `projects/news-feed` | **Skipped / no tests collected** | One module skipped because Flask is unavailable; pytest returned exit code 5. |
 | Expense Tracker database + worker demo | **Passed (Day 3)** | `python manage.py init-db` created a temporary SQLite database; `python demo.py` printed `Demo: 24.50` using the real in-process aggregation worker. |
 | RAG offline demo | **Passed** | `python projects/rag-agent-prototype/demo.py` loaded local documents and printed attributed retrieval results; it correctly did not claim to generate an answer. |
@@ -190,7 +190,7 @@ The acceptance results in this section are the original snapshot audit and preda
 - RAG / Agent — [project README and component architecture](rag-agent-prototype/README.md)
 - Rate Limiter — [design pseudocode](rate-limiter/design_pseudocode.md)
 - Notification System — [system design](notification-service/notification_system_design.md)
-- Chat Application — [architecture](chat-application/architecture.md)
+- Chatty Rooms — [architecture](chatty-rooms/architecture.md)
 - News Feed — [architecture](news-feed/architecture.md)
 
 ## Acceptance decision

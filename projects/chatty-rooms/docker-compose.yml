@@ -1,12 +1,12 @@
 services:
-  chat-application:
+  chatty-rooms:
     build:
       context: ../..
-      dockerfile: projects/chat-application/Dockerfile
+      dockerfile: projects/chatty-rooms/Dockerfile
     ports:
       - "5000:5000"
     volumes:
-      - chat_data:/app/projects/chat-application
+      - chat_data:/app/projects/chatty-rooms
     restart: unless-stopped
 
 volumes:

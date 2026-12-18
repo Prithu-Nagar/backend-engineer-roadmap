@@ -44,7 +44,7 @@ jobs:
             path: projects/notification-service
             requirements: requirements-dev.txt
           - name: Chat Application
-            path: projects/chat-application
+            path: projects/chatty-rooms
             requirements: requirements-dev.txt
           - name: News Feed
             path: projects/news-feed
@@ -121,7 +121,7 @@ jobs:
           python -m pip_audit -r projects/rate-limiter/requirements.txt
           python -m pip_audit -r projects/rate-limiter/requirements-redis.txt
           python -m pip_audit -r projects/notification-service/requirements-dev.txt
-          python -m pip_audit -r projects/chat-application/requirements-dev.txt
+          python -m pip_audit -r projects/chatty-rooms/requirements-dev.txt
           python -m pip_audit -r projects/news-feed/requirements-dev.txt
 
   docker-build:

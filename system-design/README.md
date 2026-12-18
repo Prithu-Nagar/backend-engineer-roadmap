@@ -1563,7 +1563,7 @@ Topics include:
 
 File:
 
-`chat-application-hld.md`
+`chatty-rooms-hld.md`
 
 The design keeps live connection state at the gateway while durable messages,
 membership, and read cursors remain in shared storage.

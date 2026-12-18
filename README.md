@@ -208,7 +208,7 @@ implementation status and honest MVP boundaries are tracked in
 | [RAG / Agent Prototype](projects/rag-agent-prototype/README.md) | Offline ingestion/retrieval, grounded-generation and abstention tests, bounded tools and retrieval evaluation | Offline MVP verified — live OpenAI path is a documented opt-in (`OPENAI_API_KEY`), not part of acceptance |
 | [Rate Limiter](projects/rate-limiter/README.md) | In-process token bucket, Redis Lua adapter, Flask middleware and deterministic adapter tests | MVP verified — acceptance complete (v1.0-portfolio); live Redis concurrency checked |
 | [Notification System](projects/notification-service/README.md) | Flask API/worker workflow, local provider, retries, delivery status and idempotency | MVP verified — queue/state/provider intentionally in-memory (durable broker out of scope) |
-| [Chat Application](projects/chat-application/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP verified — acceptance complete (single-process socket registry, intentional) |
+| [Chatty Rooms](projects/chatty-rooms/README.md) | Authenticated rooms, SQLite history, WebSocket messaging and reconnect-safe IDs | MVP verified — acceptance complete (single-process socket registry, intentional) |
 | [News Feed](projects/news-feed/README.md) | Authenticated users/follows/posts, SQLite persistence and cursor-paginated feed | MVP verified — acceptance complete (v1.0-portfolio) |
 
 See the [project index](projects/README.md), [portfolio architecture map](projects/PORTFOLIO_RELEASE.md#architecture-and-demo-map), and [resume pack](projects/RESUME_PACK.md). “MVP verified” describes the acceptance decision recorded in the release audit, not a claim of production hardening. The [portfolio release audit](projects/PORTFOLIO_RELEASE.md) — final decision dated 2026-12-07, **READY**, tagged `v1.0-portfolio` — records the evidence: clean-clone CI on Python 3.12 and 3.14, 236 project tests, live Redis and live PostgreSQL checks, with each project's honest limitation noted above. The [Day 7 audit section](projects/PORTFOLIO_RELEASE.md#day-7-final-acceptance) is kept as the historical record of what was still pending at that time; it is superseded by the 2026-12-07 decision.
@@ -3537,8 +3537,8 @@ while continuing mixed interview practice and asynchronous backend design.
 
 ### Project
 
-- Added `projects/chat-application/README.md`
-- Added `projects/chat-application/architecture.md`
+- Added `projects/chatty-rooms/README.md`
+- Added `projects/chatty-rooms/architecture.md`
 - Documented the project architecture, core flows, implementation boundaries,
   and reliability checklist
 

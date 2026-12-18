@@ -9,7 +9,7 @@ A concise interview-ready index of the system-design artifacts developed during 
 | URL Shortener | High-volume redirects and key generation | Stable short codes, redirect caching, durable mappings, abuse controls | [`URL Shortener deep dive`](../../system-design/url-shortener-deep-dive.md) |
 | Rate Limiter | Consistent request admission under concurrency | Token bucket, atomic shared state, deterministic keys, explicit failure policy | [`Rate Limiter HLD`](../../system-design/rate-limiter-hld.md) |
 | Notification System | Reliable multi-channel delivery | Transactional outbox, durable queue, isolated workers, retries and dead letters | [`Notification System HLD`](../../system-design/notification-system-hld.md) |
-| Chat Application | Real-time delivery with durable history | WebSocket gateways, shared message storage, cross-instance fan-out, reconnect recovery | [`Chat Application HLD`](../../system-design/chat-application-hld.md) |
+| Chatty Rooms | Real-time delivery with durable history | WebSocket gateways, shared message storage, cross-instance fan-out, reconnect recovery | [`Chatty Rooms HLD`](../../system-design/chatty-rooms-hld.md) |
 | News Feed | Fast personalized reads at high fan-out | Hybrid fan-out, cursor pagination, bounded cache, asynchronous materialization | [`News Feed HLD`](../../system-design/news-feed-hld.md) |
 
 ## Review Framework

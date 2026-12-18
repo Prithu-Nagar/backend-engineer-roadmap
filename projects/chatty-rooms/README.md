@@ -1,4 +1,4 @@
-# Chat Application
+# Chatty Rooms
 
 ## 1. Overview and MVP scope
 
@@ -11,6 +11,7 @@ An authenticated, single-process chat MVP combining a Flask REST API, SQLite mes
 - pytest 9.1.1 for tests.
 - SQLite is included with Python; no external database or broker is required.
 - A WebSocket-capable client is needed for the live demo (the integration tests use `simple-websocket`).
+- Health check endpoint: `GET /health`.
 
 ## 3. Architecture and project structure
 
@@ -148,6 +149,6 @@ Two settings are not optional:
 
 Notes: `app.py` has no module-level `app` instance, so the start target is the factory form `'app:create_app()'` (gunicorn supports callables). `GET /` now serves the demo UI (`templates/index.html` plus `static/style.css` and `static/app.js`); all other 404/health/worker notes stand. The SQLite file lives on Render's ephemeral disk, so users, rooms, and messages reset on redeploy (a demo-grade trade-off, see section 12).
 
-**Live:** <https://chatty-rooms-4whf.onrender.com>
+**Live:** <https://chatty-rooms.onrender.com>
 
 No UptimeRobot keepalive monitor is attached to this service yet. Since the service now has a landing UI at `GET /`, a keepalive may make sense to soften free-tier cold starts — an out-of-scope follow-up for this repo.
