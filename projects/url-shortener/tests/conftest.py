@@ -90,15 +90,12 @@ def store():
 @pytest.fixture
 def client(store):
     """Create a TestClient with the storage dependency overridden."""
-    fastapi_app.app.dependency_overrides[fastapi_app.get_url_store] = (
-        lambda: store
-    )
+    fastapi_app.app.dependency_overrides[fastapi_app.get_url_store] = lambda: store
 
     with TestClient(fastapi_app.app) as test_client:
         yield test_client
 
     fastapi_app.app.dependency_overrides.clear()
-
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -107,7 +104,6 @@ def django_database():
     from django.core.management import call_command
 
     call_command("migrate", verbosity=0, interactive=False)
-
 
 
 @pytest.fixture(autouse=True)

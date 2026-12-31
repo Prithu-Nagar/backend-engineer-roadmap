@@ -9,6 +9,7 @@ Space Complexity:
 O(n)
 """
 
+
 def min_path_sum(grid: list[list[int]]) -> int:
     if not grid or not grid[0]:
         return 0

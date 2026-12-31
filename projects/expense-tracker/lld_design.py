@@ -21,15 +21,16 @@ class Expense:
 
 
 class ExpenseReportStrategy(Protocol):
-    def generate(self, expenses: list[Expense]) -> dict[str, float]:
-        ...
+    def generate(self, expenses: list[Expense]) -> dict[str, float]: ...
 
 
 class CategoryReportStrategy:
     def generate(self, expenses: list[Expense]) -> dict[str, float]:
         totals: dict[str, float] = {}
         for expense in expenses:
-            totals[expense.category] = totals.get(expense.category, 0.0) + expense.amount
+            totals[expense.category] = (
+                totals.get(expense.category, 0.0) + expense.amount
+            )
         return totals
 
 
@@ -41,13 +42,11 @@ class TotalReportStrategy:
 class ExpenseReportFactory:
     """Creates report strategies at the composition boundary."""
 
-    _strategies: ClassVar[Mapping[str, type[ExpenseReportStrategy]]] = (
-        MappingProxyType(
-            {
-                "category": CategoryReportStrategy,
-                "total": TotalReportStrategy,
-            }
-        )
+    _strategies: ClassVar[Mapping[str, type[ExpenseReportStrategy]]] = MappingProxyType(
+        {
+            "category": CategoryReportStrategy,
+            "total": TotalReportStrategy,
+        }
     )
 
     @classmethod
@@ -61,7 +60,9 @@ class ExpenseReportFactory:
 class ExpenseReportService:
     """Coordinates reporting without depending on a concrete strategy."""
 
-    def __init__(self, factory: type[ExpenseReportFactory] = ExpenseReportFactory) -> None:
+    def __init__(
+        self, factory: type[ExpenseReportFactory] = ExpenseReportFactory
+    ) -> None:
         self._factory = factory
 
     def generate(self, report_type: str, expenses: list[Expense]) -> dict[str, float]:

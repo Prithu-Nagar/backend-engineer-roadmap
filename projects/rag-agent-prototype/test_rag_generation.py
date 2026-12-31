@@ -35,14 +35,18 @@ def test_grounded_answer_returns_valid_source_references():
 
 @pytest.mark.parametrize("response", ["INSUFFICIENT_CONTEXT", ""])
 def test_generator_abstains_when_provider_has_no_supported_answer(response):
-    answer = GroundedAnswerGenerator(FakeProvider(response)).generate("Question?", [result()])
+    answer = GroundedAnswerGenerator(FakeProvider(response)).generate(
+        "Question?", [result()]
+    )
     assert answer.abstained
     assert not answer.source_ids
 
 
 def test_generator_rejects_missing_or_unknown_citations():
     for response in ("An uncited claim.", "Claim [source:invented]."):
-        answer = GroundedAnswerGenerator(FakeProvider(response)).generate("Question?", [result()])
+        answer = GroundedAnswerGenerator(FakeProvider(response)).generate(
+            "Question?", [result()]
+        )
         assert answer.abstained
 
 
@@ -136,7 +140,6 @@ def test_chat_provider_requires_key_and_positive_timeout(monkeypatch):
         OpenAIChatCompletionProvider(api_key="test-key", timeout=0)
 
 
-
 def test_chat_provider_sends_configured_model_and_parses_answer(monkeypatch):
     import json
 
@@ -156,14 +159,24 @@ def test_chat_provider_sends_configured_model_and_parses_answer(monkeypatch):
                 return False
 
             def read(self):
-                return json.dumps({
-                    "choices": [{"message": {"content": "Grounded answer [source:handbook]."}}]
-                }).encode()
+                return json.dumps(
+                    {
+                        "choices": [
+                            {
+                                "message": {
+                                    "content": "Grounded answer [source:handbook]."
+                                }
+                            }
+                        ]
+                    }
+                ).encode()
 
         return Response()
 
     monkeypatch.setattr("urllib.request.urlopen", successful_response)
-    provider = OpenAIChatCompletionProvider(api_key="test-key", model="test-model", timeout=5)
+    provider = OpenAIChatCompletionProvider(
+        api_key="test-key", model="test-model", timeout=5
+    )
     assert provider.complete("question") == "Grounded answer [source:handbook]."
     assert captured["payload"]["model"] == "test-model"
     assert captured["timeout"] == 5
@@ -186,7 +199,11 @@ def test_generator_deduplicates_source_ids_in_bounded_context():
     provider = FakeProvider("Supported [source:handbook].")
     generator = GroundedAnswerGenerator(provider, max_context_chars=200, max_sources=3)
     answer = generator.generate(
-        "Question?", [result("handbook", "First passage."), result("handbook", "Duplicate passage.")]
+        "Question?",
+        [
+            result("handbook", "First passage."),
+            result("handbook", "Duplicate passage."),
+        ],
     )
     assert not answer.abstained
     assert provider.prompt.count("[source:handbook]") == 1

@@ -35,9 +35,7 @@ def owns_resource(authenticated_user_id: str, resource_owner_id: str) -> bool:
 
 def safe_error_payload(code: str, message: str, request_id: str) -> dict[str, object]:
     """Return a client-safe error shape; never include stack traces or secret values."""
-    return {
-        "error": {"code": code, "message": message, "request_id": request_id}
-    }
+    return {"error": {"code": code, "message": message, "request_id": request_id}}
 
 
 def run_smoke_tests() -> None:

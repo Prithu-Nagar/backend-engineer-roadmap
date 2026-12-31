@@ -35,7 +35,9 @@ class FakeRedis:
                 updated_at = self.now
             else:
                 elapsed = max(0.0, self.now - record["updated_at"])
-                tokens = min(float(capacity), record["tokens"] + elapsed * float(refill_rate))
+                tokens = min(
+                    float(capacity), record["tokens"] + elapsed * float(refill_rate)
+                )
                 updated_at = max(self.now, record["updated_at"])
 
             allowed = int(tokens >= float(cost))
@@ -128,7 +130,9 @@ def test_keys_are_isolated_and_prefix_is_applied(redis_client):
     assert "api:v1:user-b" in redis_client.data
 
 
-@pytest.mark.parametrize("capacity, refill_rate", [(0, 1), (-1, 1), (1, 0), (1, float("inf"))])
+@pytest.mark.parametrize(
+    "capacity, refill_rate", [(0, 1), (-1, 1), (1, 0), (1, float("inf"))]
+)
 def test_invalid_policy_is_rejected(redis_client, capacity, refill_rate):
     with pytest.raises((TypeError, ValueError)):
         RedisTokenBucketRateLimiter(redis_client, capacity, refill_rate)

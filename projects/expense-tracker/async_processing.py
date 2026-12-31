@@ -46,9 +46,7 @@ class AsyncAggregationWorker:
         self._stopping = False
         self._task = asyncio.create_task(self._run())
 
-    async def submit(
-        self, job: AggregationJob
-    ) -> asyncio.Future[AggregationResult]:
+    async def submit(self, job: AggregationJob) -> asyncio.Future[AggregationResult]:
         """Enqueue a job and return a future for its result or raised error."""
         if self._task is None or self._task.done() or self._stopping:
             raise RuntimeError("worker is not accepting jobs")

@@ -61,9 +61,7 @@ def test_migration_initializes_only_the_task_manager_schema():
                 "tasks",
                 "users",
             }
-            assert {
-                index["name"] for index in inspector.get_indexes("tasks")
-            } == {
+            assert {index["name"] for index in inspector.get_indexes("tasks")} == {
                 "idx_tasks_created_at",
                 "idx_tasks_user_id",
                 "idx_tasks_user_priority",
@@ -73,9 +71,12 @@ def test_migration_initializes_only_the_task_manager_schema():
                 foreign_key["name"] == "tasks_user_fk"
                 for foreign_key in inspector.get_foreign_keys("tasks")
             )
-            assert db.session.execute(
-                text("SELECT version_num FROM alembic_version")
-            ).scalar_one() == "0001_create_users_tasks"
+            assert (
+                db.session.execute(
+                    text("SELECT version_num FROM alembic_version")
+                ).scalar_one()
+                == "0001_create_users_tasks"
+            )
         finally:
             db.session.remove()
             db.engine.dispose()
@@ -124,7 +125,6 @@ def test_database_health_endpoint_uses_configured_database(client):
     response = client.get("/health/database")
     assert response.status_code == 200
     assert response.get_json() == {"status": "ok", "database": "connected"}
-
 
 
 def test_database_enforces_owner_cascade_delete(app):

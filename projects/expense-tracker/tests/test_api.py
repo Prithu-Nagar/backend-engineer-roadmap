@@ -52,7 +52,9 @@ def test_expense_end_to_end_crud_and_reporting(client):
     assert expense["updated_at"].endswith("Z")
     expense_id = expense["id"]
 
-    listed = client.get("/api/v1/expenses?start_date=2025-01-01&end_date=2025-01-31", headers=auth())
+    listed = client.get(
+        "/api/v1/expenses?start_date=2025-01-01&end_date=2025-01-31", headers=auth()
+    )
     assert listed.status_code == 200
     assert listed.json()["items"][0]["id"] == expense_id
 
@@ -81,7 +83,9 @@ def test_expense_end_to_end_crud_and_reporting(client):
 
     deleted = client.delete(f"/api/v1/expenses/{expense_id}", headers=auth())
     assert deleted.status_code == 204
-    assert client.get(f"/api/v1/expenses/{expense_id}", headers=auth()).status_code == 404
+    assert (
+        client.get(f"/api/v1/expenses/{expense_id}", headers=auth()).status_code == 404
+    )
 
 
 @pytest.mark.parametrize(

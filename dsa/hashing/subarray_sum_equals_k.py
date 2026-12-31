@@ -16,9 +16,7 @@ def subarray_sum(nums, k):
 
         result += prefix_counts.get(required, 0)
 
-        prefix_counts[current_sum] = (
-            prefix_counts.get(current_sum, 0) + 1
-        )
+        prefix_counts[current_sum] = prefix_counts.get(current_sum, 0) + 1
 
     return result
 

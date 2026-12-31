@@ -1,4 +1,5 @@
 """Day 81 — API architecture review: stable contracts and consistent errors."""
+
 from dataclasses import dataclass
 
 
@@ -39,7 +40,10 @@ def error_response(code: str, message: str, *, request_id: str) -> dict[str, obj
 def run_smoke_tests() -> None:
     Endpoint("GET", "/api/v1/tasks", "v1", True).validate()
     assert success_response({"id": 1}, request_id="req-123")["error"] is None
-    assert error_response("NOT_FOUND", "Task not found", request_id="req-123")["data"] is None
+    assert (
+        error_response("NOT_FOUND", "Task not found", request_id="req-123")["data"]
+        is None
+    )
     for endpoint in (
         Endpoint("TRACE", "/tasks", "v1", False),
         Endpoint("GET", "tasks", "v1", False),

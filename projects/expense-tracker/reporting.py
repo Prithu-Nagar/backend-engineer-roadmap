@@ -39,8 +39,9 @@ def summarize_expenses(
         filters.append(Expense.category == category)
 
     total, count = session.execute(
-        select(func.coalesce(func.sum(Expense.amount), 0), func.count(Expense.id))
-        .where(*filters)
+        select(
+            func.coalesce(func.sum(Expense.amount), 0), func.count(Expense.id)
+        ).where(*filters)
     ).one()
 
     rows = session.execute(
@@ -105,10 +106,8 @@ def monthly_budget_progress(
     for budget in budgets:
         spent = spent_by_category.get(budget.category, Decimal("0.00"))
         remaining = budget.amount - spent
-        percentage = (
-            (spent / budget.amount * Decimal(100)).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
+        percentage = (spent / budget.amount * Decimal(100)).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
         )
         results.append(
             {

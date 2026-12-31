@@ -39,9 +39,7 @@ class FailingProvider:
 
 
 def test_worker_records_provider_failure_without_losing_queue_task(service):
-    notification = service.enqueue(
-        recipient="user", channel="sms", message="Code 123"
-    )
+    notification = service.enqueue(recipient="user", channel="sms", message="Code 123")
     worker = NotificationWorker(service, FailingProvider(), max_attempts=1)
 
     assert worker.process_one()
@@ -53,7 +51,9 @@ def test_worker_records_provider_failure_without_losing_queue_task(service):
 
 
 def test_worker_returns_false_when_queue_is_empty(service):
-    assert NotificationWorker(service, LocalNotificationProvider()).process_one() is False
+    assert (
+        NotificationWorker(service, LocalNotificationProvider()).process_one() is False
+    )
 
 
 def test_transient_failure_retries_with_exponential_backoff_and_succeeds(service):
@@ -69,7 +69,10 @@ def test_transient_failure_retries_with_exponential_backoff_and_succeeds(service
     delays = []
     notification = service.enqueue(recipient="user", channel="email", message="Hello")
     worker = NotificationWorker(
-        service, FlakyProvider(), max_attempts=3, base_delay=0.25,
+        service,
+        FlakyProvider(),
+        max_attempts=3,
+        base_delay=0.25,
         sleeper=delays.append,
     )
 
@@ -86,7 +89,10 @@ def test_retry_exhaustion_marks_notification_failed(service):
     delays = []
     notification = service.enqueue(recipient="user", channel="sms", message="Code")
     worker = NotificationWorker(
-        service, FailingProvider(), max_attempts=2, base_delay=0.1,
+        service,
+        FailingProvider(),
+        max_attempts=2,
+        base_delay=0.1,
         sleeper=delays.append,
     )
 
@@ -106,7 +112,9 @@ def test_permanent_provider_failure_is_not_retried(service):
             raise ValueError("invalid recipient")
 
     notification = service.enqueue(recipient="bad", channel="email", message="Hello")
-    worker = NotificationWorker(service, PermanentFailure(), sleeper=lambda _: pytest.fail("unexpected retry"))
+    worker = NotificationWorker(
+        service, PermanentFailure(), sleeper=lambda _: pytest.fail("unexpected retry")
+    )
 
     assert worker.process_one()
     result = service.get(notification.id)
@@ -114,7 +122,9 @@ def test_permanent_provider_failure_is_not_retried(service):
     assert result.attempts == 1
 
 
-def test_idempotency_key_returns_existing_notification_without_duplicate_enqueue(service):
+def test_idempotency_key_returns_existing_notification_without_duplicate_enqueue(
+    service,
+):
     first = service.enqueue(
         recipient="user", channel="email", message="Hello", idempotency_key="request-1"
     )
@@ -132,6 +142,9 @@ def test_reusing_idempotency_key_with_different_payload_is_rejected(service):
     )
     with pytest.raises(IdempotencyConflictError):
         service.enqueue(
-            recipient="other", channel="email", message="Hello", idempotency_key="request-1"
+            recipient="other",
+            channel="email",
+            message="Hello",
+            idempotency_key="request-1",
         )
     assert service.queue.qsize() == 1

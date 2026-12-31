@@ -3,6 +3,7 @@ LeetCode: 152. Maximum Product Subarray
 Day 59 — Mixed Medium
 """
 
+
 def max_product(nums: list[int]) -> int:
     """Return the maximum product of a contiguous subarray."""
     if not nums:

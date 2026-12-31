@@ -15,7 +15,9 @@ class ApiError:
     status_code: int
 
 
-def validate_pagination(page: int, page_size: int, maximum: int = 100) -> tuple[int, int]:
+def validate_pagination(
+    page: int, page_size: int, maximum: int = 100
+) -> tuple[int, int]:
     if page < 1 or page_size < 1 or maximum < 1:
         raise ValueError("pagination values must be positive")
     return page, min(page_size, maximum)
@@ -39,7 +41,10 @@ def idempotency_key_is_valid(key: str | None) -> bool:
 
 def run_smoke_tests() -> None:
     assert validate_pagination(1, 500) == (1, 100)
-    assert make_error("NOT_FOUND", "Resource not found.", "req-123", 404).status_code == 404
+    assert (
+        make_error("NOT_FOUND", "Resource not found.", "req-123", 404).status_code
+        == 404
+    )
     assert owns_resource("user-1", "user-1")
     assert not owns_resource(None, "user-1")
     assert not owns_resource("user-1", "user-2")

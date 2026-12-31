@@ -3,8 +3,8 @@ LeetCode 155
 Min Stack
 """
 
-class MinStack:
 
+class MinStack:
     def __init__(self):
         self.stack = []
         self.min_stack = []
@@ -31,7 +31,6 @@ class MinStack:
 
 
 if __name__ == "__main__":
-
     obj = MinStack()
 
     obj.push(-2)

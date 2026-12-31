@@ -8,7 +8,6 @@ other. Track occupied columns and diagonals while building one row at a time.
 """
 
 
-
 def solve_n_queens(n: int) -> list[list[str]]:
     """Return all valid N-Queens board configurations."""
     if n <= 0:

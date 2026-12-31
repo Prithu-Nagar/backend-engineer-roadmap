@@ -12,6 +12,7 @@ Space Complexity:
 O(N + E)
 """
 
+
 class Solution:
     def canFinish(self, numCourses, prerequisites):
         graph = {i: [] for i in range(numCourses)}

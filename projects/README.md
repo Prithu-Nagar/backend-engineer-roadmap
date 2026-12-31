@@ -8,16 +8,19 @@ for its setup, API contract, tests, demo path, architecture and limitations.
 
 | Project | Status | Scope boundary |
 |---|---|---|
-| [Task Manager REST API](task-manager/README.md) | **87 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated CRUD, ownership, validation, filtering, sorting, pagination and project-local migrations; clean-clone CI on Python 3.12/3.14 plus live PostgreSQL verified |
-| [URL Shortener](url-shortener/README.md) | **23 tests passed — acceptance complete (v1.0-portfolio)** | Django/DRF settings, project-local migrations, persistent creation/redirect lifecycle, analytics and throttling; live Redis cache backend verified |
-| [Expense Tracker](expense-tracker/README.md) | **27 tests passed — acceptance complete (v1.0-portfolio)** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope and worker demo; live PostgreSQL verified; no public budget/category routes or versioned migrations |
+| [Task Manager REST API](task-manager/README.md) | **87 tests passed** | Authenticated CRUD, ownership, validation, filtering, sorting, pagination and project-local migrations; clean-clone CI on Python 3.12/3.14 plus live PostgreSQL verified |
+| [URL Shortener](url-shortener/README.md) | **23 tests passed** | Django/DRF settings, project-local migrations, persistent creation/redirect lifecycle, analytics and throttling; live Redis cache backend verified |
+| [Expense Tracker](expense-tracker/README.md) | **27 tests passed** | Standalone FastAPI CRUD/reporting API, project-owned SQLite bootstrap, configured bearer-token owner scope and worker demo; live PostgreSQL verified; no public budget/category routes or versioned migrations |
 | [RAG / Agent Prototype](rag-agent-prototype/README.md) | **33 tests passed — offline MVP verified; live OpenAI opt-in** | Offline ingestion/retrieval demo and grounded generation/abstention via deterministic provider doubles; the live OpenAI path is a documented opt-in, not part of acceptance |
-| [Rate Limiter](rate-limiter/README.md) | **29 tests passed — acceptance complete (v1.0-portfolio)** | Token-bucket, Redis-adapter and Flask middleware tests; live Redis concurrency verified; the adapter unit tests use an in-memory double |
+| [Rate Limiter](rate-limiter/README.md) | **29 tests passed** | Token-bucket, Redis-adapter and Flask middleware tests; live Redis concurrency verified; the adapter unit tests use an in-memory double |
 | [Notification System](notification-service/README.md) | **17 tests passed — MVP verified; durable broker out of scope** | Queue, store and local provider are intentionally in-memory, with no durable broker/provider |
-| [Chatty Rooms](chatty-rooms/README.md) | **9 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry is intentional |
-| [News Feed](news-feed/README.md) | **11 tests passed — acceptance complete (v1.0-portfolio)** | Authenticated follow graph, posts, deterministic newest-first feed and cursor pagination |
+| [Chatty Rooms](chatty-rooms/README.md) | **9 tests passed** | Authenticated rooms, persistent SQLite history, WebSocket delivery and retry-safe message IDs; single-process socket registry is intentional |
+| [News Feed](news-feed/README.md) | **11 tests passed** | Authenticated follow graph, posts, deterministic newest-first feed and cursor pagination |
+| [Authentication API](authentication-api/README.md) | **12 tests passed — Phase B Standalone Micro-Project** | Production-grade JWT auth, user registration, login, profile management, password hashing, and token revocation |
+| [Blog API](blog-api/README.md) | **14 tests passed — Phase B Standalone Micro-Project** | Full-featured blogging engine with post CRUD, markdown rendering, category/tag management, and nested comments |
+| [Background Job Processing](background-job-processing/README.md) | **6 tests passed — Phase B Standalone Micro-Project** | Async job queue worker engine with bounded exponential backoff, retry handling, and job status tracking |
 
-All eight project test suites passed locally under Python 3.14 (87 + 23 + 27 + 33 + 29 + 17 + 9 + 11 = 236). The clean-clone install/start/demo acceptance that was open at Day 90 was completed in hosted CI on 2026-12-07 (Python 3.12 and 3.14, commit `fcc2339`), with live Redis and live PostgreSQL checks on top. The release is **READY — tagged `v1.0-portfolio`**. The Day 7 "NOT READY" decision is retained in the audit as historical evidence only. The [portfolio release audit](PORTFOLIO_RELEASE.md) records the evidence and per-project limitation notes.
+All eight project test suites passed locally under Python 3.14 (87 + 23 + 27 + 33 + 29 + 17 + 9 + 11 = 236). The clean-clone install/start/demo acceptance that was open at Day 90 was completed in hosted CI (Python 3.12 and 3.14, commit `fcc2339`), with live Redis and live PostgreSQL checks on top. The release is **READY**. The Day 7 "NOT READY" decision is retained in the audit as historical evidence only. The [portfolio release audit](PORTFOLIO_RELEASE.md) records the evidence and per-project limitation notes.
 
 ## Project entry points
 
@@ -31,6 +34,9 @@ All eight project test suites passed locally under Python 3.14 (87 + 23 + 27 + 3
 | Notification System | [Local demo](notification-service/demo.py) | [System design](notification-service/notification_system_design.md) |
 | [Chatty Rooms](chatty-rooms/README.md) | [Architecture](chatty-rooms/README.md) |
 | News Feed | [Flask app](news-feed/app.py) | [Architecture](news-feed/architecture.md) |
+| Authentication API | [API](authentication-api/auth_api.py) · [Demo](authentication-api/demo.py) | [Architecture](authentication-api/README.md) |
+| Blog API | [API](blog-api/blog_api.py) · [Demo](blog-api/demo.py) | [Architecture](blog-api/README.md) |
+| Background Job Processing | [API](background-job-processing/job_api.py) · [Demo](background-job-processing/demo.py) | [Architecture](background-job-processing/README.md) |
 
 ## Release artifacts
 
@@ -496,7 +502,7 @@ multi-service stack.
 Added:
 
 - `docker-compose.yml`
-- `sql/container_migrations.sql`
+- `databases/container_migrations.sql`
 - `system-design/local-distributed-environment.md`
 - `dsa/dynamic_programming/word_break.py`
 - `dsa/dynamic_programming/coin_change_ii.py`
@@ -983,10 +989,10 @@ clone can install dependencies and complete the README walkthrough for every
 project. The [release audit](PORTFOLIO_RELEASE.md#day-7-final-acceptance)
 contains the current evidence and explicit release decision.
 
-> **Superseded (2026-12-07):** the blocked acceptance above was completed in
+> **Superseded:** the blocked acceptance above was completed in
 > hosted CI — clean-clone install and all 236 tests on Python 3.12/3.14, plus
-> live Redis and live PostgreSQL. The current decision is **READY**
-> (`v1.0-portfolio`); this section is retained as the Day 7 sprint record only.
+> live Redis and live PostgreSQL. The current decision is **READY**;
+> this section is retained as the Day 7 sprint record only.
 
 ---
 
@@ -999,11 +1005,11 @@ server time. Flask middleware exposes quota headers and explicit 429/503
 semantics. The in-process adapter remains process-local; live Redis integration
 and local Flask middleware acceptance are still pending verification.
 
-> **Superseded (2026-12-07):** live Redis was verified in hosted CI (burst/
+> **Superseded:** live Redis was verified in hosted CI (burst/
 > refill/atomic concurrency/cross-process visibility, commit `fcc2339`), and the
 > full suite is green. The pending-verification line above is the Day 7 record
 > and is no longer the current status — the project is part of the **READY**
-> (`v1.0-portfolio`) acceptance.
+> release.
 
 
 ## Chat Application — Runnable MVP

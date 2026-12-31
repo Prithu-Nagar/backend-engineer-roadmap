@@ -157,8 +157,10 @@ def create_app(
     """Create an independently configured Expense Tracker API instance."""
     database_url = database_url or os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL)
     api_token = api_token or os.getenv("EXPENSE_TRACKER_API_TOKEN", DEFAULT_TOKEN)
-    owner_id = owner_id if owner_id is not None else int(
-        os.getenv("EXPENSE_TRACKER_OWNER_ID", "1")
+    owner_id = (
+        owner_id
+        if owner_id is not None
+        else int(os.getenv("EXPENSE_TRACKER_OWNER_ID", "1"))
     )
     owner_name = owner_name or os.getenv("EXPENSE_TRACKER_OWNER_NAME", "local-owner")
     if not api_token.strip():
@@ -212,11 +214,12 @@ def create_app(
             )
         return owner_id
 
-
     @app.exception_handler(HTTPException)
     async def http_error(_request: Request, exc: HTTPException):
-        code = "NOT_FOUND" if exc.status_code == 404 else (
-            "AUTHENTICATION_ERROR" if exc.status_code == 401 else "REQUEST_ERROR"
+        code = (
+            "NOT_FOUND"
+            if exc.status_code == 404
+            else ("AUTHENTICATION_ERROR" if exc.status_code == 401 else "REQUEST_ERROR")
         )
         message = (
             exc.detail
@@ -367,9 +370,7 @@ def create_app(
             raise HTTPException(400, detail="At least one field must be supplied.")
         if any(value is None for key, value in values.items() if key != "description"):
             raise HTTPException(400, detail="Updated fields cannot be null.")
-        expense = update_expense(
-            session, expense_id, owner_id=owner, **values
-        )
+        expense = update_expense(session, expense_id, owner_id=owner, **values)
         if expense is None:
             raise HTTPException(404, detail="Expense not found.")
         session.flush()

@@ -92,11 +92,15 @@ def test_custom_cost_and_reset():
 def test_concurrent_requests_cannot_overdraw_a_bucket():
     limiter = TokenBucketRateLimiter(1, 1, FakeClock())
     with ThreadPoolExecutor(max_workers=16) as executor:
-        results = list(executor.map(lambda _: limiter.allow("shared").allowed, range(100)))
+        results = list(
+            executor.map(lambda _: limiter.allow("shared").allowed, range(100))
+        )
     assert sum(results) == 1
 
 
-@pytest.mark.parametrize("capacity, refill_rate", [(0, 1), (-1, 1), (1, 0), (1, float("inf"))])
+@pytest.mark.parametrize(
+    "capacity, refill_rate", [(0, 1), (-1, 1), (1, 0), (1, float("inf"))]
+)
 def test_invalid_policy_is_rejected(capacity, refill_rate):
     with pytest.raises((TypeError, ValueError)):
         TokenBucketRateLimiter(capacity, refill_rate)

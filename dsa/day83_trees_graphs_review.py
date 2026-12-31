@@ -44,6 +44,7 @@ def level_order(root: TreeNode | None) -> list[list[int]]:
 
 def is_valid_bst(root: TreeNode | None) -> bool:
     """Validate strict BST ordering with lower and upper bounds."""
+
     def validate(node: TreeNode | None, low: float, high: float) -> bool:
         if node is None:
             return True
@@ -84,9 +85,7 @@ def count_components(vertex_count: int, edges: list[tuple[int, int]]) -> int:
     return components
 
 
-def can_finish_courses(
-    course_count: int, prerequisites: list[tuple[int, int]]
-) -> bool:
+def can_finish_courses(course_count: int, prerequisites: list[tuple[int, int]]) -> bool:
     """Return whether all courses can be completed (Kahn's algorithm)."""
     if course_count < 0:
         raise ValueError("course_count must be non-negative")

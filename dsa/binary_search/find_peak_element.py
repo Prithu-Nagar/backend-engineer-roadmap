@@ -3,6 +3,7 @@ LeetCode: 162. Find Peak Element
 Day 59 — Mixed Medium
 """
 
+
 def find_peak_element(nums: list[int]) -> int:
     """Return an index of a peak element."""
     if not nums:

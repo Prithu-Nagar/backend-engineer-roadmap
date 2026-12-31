@@ -14,11 +14,22 @@ from rag_evaluation import EvaluationCase, evaluate_retrieval, load_evaluation_c
 
 def test_fixed_evaluation_dataset_measures_retrieval_quality():
     cases = load_evaluation_cases(PROJECT_ROOT / "evaluation_cases.json")
-    retriever = LexicalRetriever([
-        DocumentChunk("backend-rate-limits", "AI endpoints use tenant-aware rate limits and token budgets to control cost."),
-        DocumentChunk("rag-retrieval", "RAG separates document ingestion, chunking, retrieval, context assembly, and answer generation."),
-        DocumentChunk("ai-reliability", "AI services use bounded retries, timeouts, fallbacks, and stable client-facing errors."),
-    ])
+    retriever = LexicalRetriever(
+        [
+            DocumentChunk(
+                "backend-rate-limits",
+                "AI endpoints use tenant-aware rate limits and token budgets to control cost.",
+            ),
+            DocumentChunk(
+                "rag-retrieval",
+                "RAG separates document ingestion, chunking, retrieval, context assembly, and answer generation.",
+            ),
+            DocumentChunk(
+                "ai-reliability",
+                "AI services use bounded retries, timeouts, fallbacks, and stable client-facing errors.",
+            ),
+        ]
+    )
 
     metrics = evaluate_retrieval(retriever, cases, top_k=2)
 
@@ -30,10 +41,16 @@ def test_fixed_evaluation_dataset_measures_retrieval_quality():
 
 def test_evaluation_rejects_invalid_dataset_and_parameters(tmp_path):
     invalid = tmp_path / "invalid.json"
-    invalid.write_text('{"cases":[{"question":" " ,"relevant_source_ids":["doc"]}]}', encoding="utf-8")
+    invalid.write_text(
+        '{"cases":[{"question":" " ,"relevant_source_ids":["doc"]}]}', encoding="utf-8"
+    )
     with pytest.raises(ValueError):
         load_evaluation_cases(invalid)
     with pytest.raises(ValueError):
         evaluate_retrieval(LexicalRetriever([]), [], top_k=1)
     with pytest.raises(ValueError):
-        evaluate_retrieval(LexicalRetriever([]), [EvaluationCase("question", frozenset({"doc"}))], top_k=0)
+        evaluate_retrieval(
+            LexicalRetriever([]),
+            [EvaluationCase("question", frozenset({"doc"}))],
+            top_k=0,
+        )

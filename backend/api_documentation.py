@@ -10,14 +10,11 @@ Topics:
 - HTTP status codes
 """
 
-
 OPENAPI_SPEC = {
     "openapi": "3.0.3",
     "info": {
         "title": "Task Manager API",
-        "description": (
-            "API contract for the Task Manager backend."
-        ),
+        "description": ("API contract for the Task Manager backend."),
         "version": "1.0.0",
     },
     "servers": [
@@ -30,9 +27,7 @@ OPENAPI_SPEC = {
         "/api/tasks": {
             "get": {
                 "summary": "List tasks",
-                "description": (
-                    "Returns a paginated list of tasks."
-                ),
+                "description": ("Returns a paginated list of tasks."),
                 "parameters": [
                     {
                         "name": "page",
@@ -82,9 +77,7 @@ OPENAPI_SPEC = {
                     "required": True,
                     "content": {
                         "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/TaskCreate"
-                            }
+                            "schema": {"$ref": "#/components/schemas/TaskCreate"}
                         }
                     },
                 },

@@ -98,16 +98,25 @@ def test_summary_rejects_reversed_date_range(session):
 
 def test_monthly_budget_progress_and_owner_isolation(session):
     create_budget(
-        session, owner_id=1, category="Food",
-        month_start=date(2025, 1, 1), amount=Decimal("100.00")
+        session,
+        owner_id=1,
+        category="Food",
+        month_start=date(2025, 1, 1),
+        amount=Decimal("100.00"),
     )
     create_budget(
-        session, owner_id=1, category="Travel",
-        month_start=date(2025, 1, 1), amount=Decimal("50.00")
+        session,
+        owner_id=1,
+        category="Travel",
+        month_start=date(2025, 1, 1),
+        amount=Decimal("50.00"),
     )
     create_budget(
-        session, owner_id=2, category="Food",
-        month_start=date(2025, 1, 1), amount=Decimal("500.00")
+        session,
+        owner_id=2,
+        category="Food",
+        month_start=date(2025, 1, 1),
+        amount=Decimal("500.00"),
     )
     add_expense(session, 1, "Food", "125.00", date(2025, 1, 15))
     add_expense(session, 2, "Food", "20.00", date(2025, 1, 15))
@@ -127,16 +136,19 @@ def test_monthly_budget_progress_and_owner_isolation(session):
 
 def test_budget_crud_is_owner_scoped_and_transaction_owned(session):
     budget = create_budget(
-        session, owner_id=1, category="Food",
-        month_start=date(2025, 1, 1), amount=Decimal("100.00")
+        session,
+        owner_id=1,
+        category="Food",
+        month_start=date(2025, 1, 1),
+        amount=Decimal("100.00"),
     )
     session.flush()
 
     assert get_budget(session, budget.id, owner_id=2) is None
     assert len(list_budgets(session, owner_id=2)) == 0
-    assert update_budget(
-        session, budget.id, owner_id=2, amount=Decimal("200.00")
-    ) is None
+    assert (
+        update_budget(session, budget.id, owner_id=2, amount=Decimal("200.00")) is None
+    )
     assert update_budget(
         session, budget.id, owner_id=1, amount=Decimal("150.00")
     ).amount == Decimal("150.00")
@@ -146,21 +158,30 @@ def test_budget_crud_is_owner_scoped_and_transaction_owned(session):
 
 def test_budget_month_and_owner_category_month_are_constrained(session):
     create_budget(
-        session, owner_id=1, category="Food",
-        month_start=date(2025, 1, 1), amount=Decimal("100.00")
+        session,
+        owner_id=1,
+        category="Food",
+        month_start=date(2025, 1, 1),
+        amount=Decimal("100.00"),
     )
     session.flush()
     with pytest.raises(IntegrityError):
         create_budget(
-            session, owner_id=1, category="Food",
-            month_start=date(2025, 1, 1), amount=Decimal("120.00")
+            session,
+            owner_id=1,
+            category="Food",
+            month_start=date(2025, 1, 1),
+            amount=Decimal("120.00"),
         )
     session.rollback()
 
     with pytest.raises(ValueError, match="first day"):
         create_budget(
-            session, owner_id=1, category="Food",
-            month_start=date(2025, 1, 2), amount=Decimal("100.00")
+            session,
+            owner_id=1,
+            category="Food",
+            month_start=date(2025, 1, 2),
+            amount=Decimal("100.00"),
         )
 
 

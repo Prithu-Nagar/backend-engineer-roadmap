@@ -48,8 +48,13 @@ def ensure_owner(engine, owner_id: int, owner_name: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Expense Tracker commands")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("init-db", help="Run migrations and create the configured local owner")
-    commands.add_parser("migrate", help="Run database migrations (alias for init-db without owner creation)")
+    commands.add_parser(
+        "init-db", help="Run migrations and create the configured local owner"
+    )
+    commands.add_parser(
+        "migrate",
+        help="Run database migrations (alias for init-db without owner creation)",
+    )
     serve = commands.add_parser("serve", help="Run the Expense Tracker API")
     serve.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
     serve.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))

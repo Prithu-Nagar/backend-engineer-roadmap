@@ -12,6 +12,7 @@ Space Complexity:
 O(n)
 """
 
+
 class Solution:
     def containsDuplicate(self, nums):
         seen = set()

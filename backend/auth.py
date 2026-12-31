@@ -39,9 +39,8 @@ def create_access_token(user: User) -> str:
         "username": user.username,
         "role": user.role,
         "iat": now,
-        "exp": now + timedelta(
-            seconds=current_app.config["JWT_ACCESS_TOKEN_TTL_SECONDS"]
-        ),
+        "exp": now
+        + timedelta(seconds=current_app.config["JWT_ACCESS_TOKEN_TTL_SECONDS"]),
     }
     return jwt.encode(
         payload,
@@ -73,16 +72,22 @@ def get_authenticated_user() -> User | None:
 
 def login_required(function: F) -> F:
     """Reject requests without a valid bearer token."""
+
     @wraps(function)
     def wrapped(*args: Any, **kwargs: Any):
         user = get_authenticated_user()
         if user is None:
-            return jsonify({
-                "error": {
-                    "code": "UNAUTHORIZED",
-                    "message": "A valid bearer access token is required.",
-                }
-            }), 401
+            return (
+                jsonify(
+                    {
+                        "error": {
+                            "code": "UNAUTHORIZED",
+                            "message": "A valid bearer access token is required.",
+                        }
+                    }
+                ),
+                401,
+            )
         g.current_user = user
         return function(*args, **kwargs)
 

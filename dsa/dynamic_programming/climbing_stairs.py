@@ -5,6 +5,7 @@ Topic:
 Dynamic Programming - 1D DP
 """
 
+
 class Solution:
     def climbStairs(self, n: int) -> int:
         if n <= 1:
@@ -17,6 +18,7 @@ class Solution:
             previous, current = current, previous + current
 
         return current
+
 
 if __name__ == "__main__":
     solution = Solution()

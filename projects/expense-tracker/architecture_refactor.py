@@ -20,11 +20,9 @@ class Expense:
 
 
 class ExpenseRepository(Protocol):
-    def get(self, expense_id: int) -> Expense | None:
-        ...
+    def get(self, expense_id: int) -> Expense | None: ...
 
-    def save(self, expense: Expense) -> Expense:
-        ...
+    def save(self, expense: Expense) -> Expense: ...
 
 
 class InMemoryExpenseRepository:

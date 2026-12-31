@@ -24,11 +24,9 @@ class Expense:
 class ExpenseRepository(Protocol):
     """Persistence contract required by the service layer."""
 
-    def get_by_id(self, expense_id: int) -> Expense | None:
-        ...
+    def get_by_id(self, expense_id: int) -> Expense | None: ...
 
-    def save(self, expense: Expense) -> Expense:
-        ...
+    def save(self, expense: Expense) -> Expense: ...
 
 
 class InMemoryExpenseRepository:

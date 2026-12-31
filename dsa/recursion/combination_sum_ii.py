@@ -8,7 +8,6 @@ at most once, and duplicate values at the same recursion depth are skipped.
 """
 
 
-
 def combination_sum2(candidates: list[int], target: int) -> list[list[int]]:
     """Return unique combinations whose values sum to target."""
     candidates.sort()

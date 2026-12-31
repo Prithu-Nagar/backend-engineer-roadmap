@@ -22,9 +22,7 @@ class BrokenLimiter:
 @pytest.fixture
 def app():
     application = Flask(__name__)
-    limiter = TokenBucketRateLimiter(
-        capacity=1, refill_rate=0.01, clock=lambda: 0.0
-    )
+    limiter = TokenBucketRateLimiter(capacity=1, refill_rate=0.01, clock=lambda: 0.0)
     register_rate_limit(
         application,
         limiter,
@@ -60,9 +58,7 @@ def test_rejected_response_has_429_and_retry_headers(app):
 
 def test_limiter_backend_failure_fails_closed_with_503():
     application = Flask(__name__)
-    register_rate_limit(
-        application, BrokenLimiter(), key_func=lambda request: "client"
-    )
+    register_rate_limit(application, BrokenLimiter(), key_func=lambda request: "client")
     application.add_url_rule("/resource", view_func=lambda: "ok")
 
     response = application.test_client().get("/resource")

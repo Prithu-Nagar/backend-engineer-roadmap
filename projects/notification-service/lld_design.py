@@ -20,8 +20,7 @@ class Notification:
 
 
 class NotificationObserver(Protocol):
-    def update(self, notification: Notification) -> None:
-        ...
+    def update(self, notification: Notification) -> None: ...
 
 
 class NotificationSubject:

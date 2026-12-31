@@ -9,7 +9,6 @@ Topics:
 - Input sanitization
 """
 
-
 ALLOWED_CREATE_FIELDS = {
     "title",
     "description",
@@ -38,9 +37,7 @@ def validate_task_payload(payload, partial=False):
     if not isinstance(payload, dict):
         return {}, {"body": "Request body must be a JSON object."}
 
-    allowed_fields = (
-        ALLOWED_UPDATE_FIELDS if partial else ALLOWED_CREATE_FIELDS
-    )
+    allowed_fields = ALLOWED_UPDATE_FIELDS if partial else ALLOWED_CREATE_FIELDS
 
     errors = {}
     validated = {}
@@ -48,9 +45,7 @@ def validate_task_payload(payload, partial=False):
     unexpected_fields = set(payload) - allowed_fields
 
     if unexpected_fields:
-        errors["fields"] = (
-            f"Unexpected fields: {sorted(unexpected_fields)}"
-        )
+        errors["fields"] = f"Unexpected fields: {sorted(unexpected_fields)}"
 
     if not partial and "title" not in payload:
         errors["title"] = "Title is required."
@@ -73,9 +68,7 @@ def validate_task_payload(payload, partial=False):
         if not isinstance(description, str):
             errors["description"] = "Description must be a string."
         elif len(description) > 2000:
-            errors["description"] = (
-                "Description must not exceed 2000 characters."
-            )
+            errors["description"] = "Description must not exceed 2000 characters."
         else:
             validated["description"] = description
 

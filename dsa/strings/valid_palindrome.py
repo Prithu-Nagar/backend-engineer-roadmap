@@ -16,7 +16,6 @@ class Solution:
         right = len(s) - 1
 
         while left < right:
-
             while left < right and not s[left].isalnum():
                 left += 1
 

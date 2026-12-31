@@ -154,11 +154,7 @@ def test_multiple_tasks_fixture(multiple_tasks):
 
     assert len(multiple_tasks) == 3
 
-    in_progress = [
-        task
-        for task in multiple_tasks
-        if task["status"] == "in_progress"
-    ]
+    in_progress = [task for task in multiple_tasks if task["status"] == "in_progress"]
 
     assert len(in_progress) == 1
     assert in_progress[0]["task_id"] == 2

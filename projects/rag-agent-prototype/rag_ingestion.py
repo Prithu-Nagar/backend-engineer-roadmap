@@ -65,7 +65,9 @@ class OpenAIEmbeddingProvider:
             raise ValueError("OPENAI_API_KEY is required for live embeddings")
         if timeout <= 0:
             raise ValueError("timeout must be positive")
-        self.model = model or os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+        self.model = model or os.getenv(
+            "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"
+        )
         self.timeout = timeout
 
     def _embed(self, texts: Sequence[str]) -> list[list[float]]:
@@ -90,7 +92,9 @@ class OpenAIEmbeddingProvider:
             items = sorted(body["data"], key=lambda item: item["index"])
             vectors = [[float(value) for value in item["embedding"]] for item in items]
         except (KeyError, TypeError, ValueError) as exc:
-            raise RuntimeError("Embedding provider returned an invalid response") from exc
+            raise RuntimeError(
+                "Embedding provider returned an invalid response"
+            ) from exc
         if len(vectors) != len(texts) or any(not vector for vector in vectors):
             raise RuntimeError("Embedding provider returned an unexpected vector count")
         dimensions = len(vectors[0])
@@ -157,7 +161,13 @@ class DocumentChunker:
             chunk_text = text[start:end].strip()
             if chunk_text:
                 metadata = dict(document.metadata)
-                metadata.update({"chunk_index": str(len(chunks)), "start_char": str(start), "end_char": str(end)})
+                metadata.update(
+                    {
+                        "chunk_index": str(len(chunks)),
+                        "start_char": str(start),
+                        "end_char": str(end),
+                    }
+                )
                 chunks.append(DocumentChunk(document.document_id, chunk_text, metadata))
             if end >= len(text):
                 break
@@ -178,7 +188,9 @@ class InMemoryVectorStore:
         self._records: list[VectorRecord] = []
         self._dimensions: int | None = None
 
-    def add(self, chunks: Sequence[DocumentChunk], embeddings: Sequence[Sequence[float]]) -> None:
+    def add(
+        self, chunks: Sequence[DocumentChunk], embeddings: Sequence[Sequence[float]]
+    ) -> None:
         if len(chunks) != len(embeddings):
             raise ValueError("Each chunk must have exactly one embedding")
         for chunk, embedding in zip(chunks, embeddings):
@@ -199,7 +211,9 @@ class InMemoryVectorStore:
             return 0.0
         return sum(a * b for a, b in zip(left, right)) / (left_norm * right_norm)
 
-    def search(self, query_embedding: Sequence[float], top_k: int = 3) -> list[RetrievalResult]:
+    def search(
+        self, query_embedding: Sequence[float], top_k: int = 3
+    ) -> list[RetrievalResult]:
         if top_k <= 0:
             raise ValueError("top_k must be positive")
         query = tuple(float(value) for value in query_embedding)
@@ -209,8 +223,13 @@ class InMemoryVectorStore:
             RetrievalResult(record.chunk, self._cosine(query, record.embedding))
             for record in self._records
         ]
-        results.sort(key=lambda result: (-result.score, result.chunk.document_id,
-                                          result.chunk.metadata.get("chunk_index", "")))
+        results.sort(
+            key=lambda result: (
+                -result.score,
+                result.chunk.document_id,
+                result.chunk.metadata.get("chunk_index", ""),
+            )
+        )
         return results[:top_k]
 
     def __len__(self) -> int:
@@ -218,13 +237,20 @@ class InMemoryVectorStore:
 
 
 class DocumentIngestionPipeline:
-    def __init__(self, chunker: DocumentChunker, embedder: EmbeddingProvider, store: InMemoryVectorStore) -> None:
+    def __init__(
+        self,
+        chunker: DocumentChunker,
+        embedder: EmbeddingProvider,
+        store: InMemoryVectorStore,
+    ) -> None:
         self.chunker = chunker
         self.embedder = embedder
         self.store = store
 
     def ingest(self, documents: Sequence[SourceDocument]) -> list[DocumentChunk]:
-        chunks = [chunk for document in documents for chunk in self.chunker.split(document)]
+        chunks = [
+            chunk for document in documents for chunk in self.chunker.split(document)
+        ]
         if chunks:
             embeddings = self.embedder.embed_documents([chunk.text for chunk in chunks])
             self.store.add(chunks, embeddings)

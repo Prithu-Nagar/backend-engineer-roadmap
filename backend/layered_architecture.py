@@ -18,8 +18,7 @@ class Task:
 
 
 class TaskRepository(Protocol):
-    def get(self, task_id: int) -> Task:
-        ...
+    def get(self, task_id: int) -> Task: ...
 
 
 class InMemoryTaskRepository:

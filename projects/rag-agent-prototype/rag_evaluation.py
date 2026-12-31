@@ -38,8 +38,13 @@ def load_evaluation_cases(path: str | Path) -> list[EvaluationCase]:
         source_ids = item.get("relevant_source_ids")
         if not isinstance(question, str) or not question.strip():
             raise ValueError("evaluation questions must be non-empty strings")
-        if not isinstance(source_ids, list) or not source_ids or not all(
-            isinstance(source_id, str) and source_id.strip() for source_id in source_ids
+        if (
+            not isinstance(source_ids, list)
+            or not source_ids
+            or not all(
+                isinstance(source_id, str) and source_id.strip()
+                for source_id in source_ids
+            )
         ):
             raise ValueError("each case must include relevant source identifiers")
         cases.append(EvaluationCase(question, frozenset(source_ids)))
@@ -65,8 +70,11 @@ def evaluate_retrieval(
         precision_total += len(relevant_hits) / top_k
         recall_total += len(relevant_hits) / len(case.relevant_source_ids)
         first_relevant_rank = next(
-            (rank for rank, source_id in enumerate(retrieved_ids, start=1)
-             if source_id in case.relevant_source_ids),
+            (
+                rank
+                for rank, source_id in enumerate(retrieved_ids, start=1)
+                if source_id in case.relevant_source_ids
+            ),
             None,
         )
         if first_relevant_rank is not None:

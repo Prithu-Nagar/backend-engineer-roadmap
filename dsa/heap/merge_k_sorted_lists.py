@@ -84,9 +84,7 @@ def mergeKListsDivideConquer(lists: list[ListNode | None]) -> ListNode | None:
     return mergeTwoLists(left, right)
 
 
-def mergeTwoLists(
-    l1: ListNode | None, l2: ListNode | None
-) -> ListNode | None:
+def mergeTwoLists(l1: ListNode | None, l2: ListNode | None) -> ListNode | None:
     """Merge two sorted linked lists."""
     dummy = ListNode(0)
     current = dummy

@@ -16,7 +16,6 @@ O(n)
 
 
 class MyQueue:
-
     def __init__(self):
         self.input_stack = []
         self.output_stack = []

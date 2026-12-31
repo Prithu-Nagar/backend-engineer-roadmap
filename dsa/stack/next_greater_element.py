@@ -12,7 +12,6 @@ O(N + M)
 """
 
 
-
 class Solution:
     def nextGreaterElement(
         self,

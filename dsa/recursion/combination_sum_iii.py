@@ -13,6 +13,7 @@ Space Complexity:
 O(k) auxiliary recursion space, excluding the returned results.
 """
 
+
 def combination_sum3(k: int, n: int) -> list[list[int]]:
     """Return combinations of k distinct digits from 1..9 that sum to n."""
     result: list[list[int]] = []

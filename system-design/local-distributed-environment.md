@@ -62,4 +62,4 @@ The repository root `docker-compose.yml` defines the Day 42 local stack:
 - `redis`
 
 The PostgreSQL service mounts the initialization and migration scripts from
-`sql/`.
+`databases/`.

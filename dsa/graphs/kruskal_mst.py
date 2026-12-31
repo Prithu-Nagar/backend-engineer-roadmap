@@ -12,7 +12,6 @@ O(V + E)
 """
 
 
-
 class DisjointSet:
     """Track connected components with path compression and union by rank."""
 

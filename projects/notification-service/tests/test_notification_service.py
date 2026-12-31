@@ -31,7 +31,11 @@ def app(service):
 def test_create_notification_enqueues_and_returns_accepted(app, service):
     response = app.test_client().post(
         "/notifications",
-        json={"recipient": "person@example.com", "channel": "email", "message": "Hello"},
+        json={
+            "recipient": "person@example.com",
+            "channel": "email",
+            "message": "Hello",
+        },
     )
 
     assert response.status_code == 202
@@ -56,7 +60,12 @@ def test_invalid_notification_is_rejected(app, payload):
 
 
 def test_non_object_json_is_rejected(app):
-    assert app.test_client().post("/notifications", json=["not", "an", "object"]).status_code == 400
+    assert (
+        app.test_client()
+        .post("/notifications", json=["not", "an", "object"])
+        .status_code
+        == 400
+    )
 
 
 def test_unknown_notification_returns_404(app):
@@ -64,13 +73,19 @@ def test_unknown_notification_returns_404(app):
     assert response.status_code == 404
 
 
-
-
 def test_api_supports_idempotency_header_and_returns_same_notification(app):
     client = app.test_client()
-    payload = {"recipient": "person@example.com", "channel": "email", "message": "Hello"}
-    first = client.post("/notifications", json=payload, headers={"Idempotency-Key": "api-key"})
-    second = client.post("/notifications", json=payload, headers={"Idempotency-Key": "api-key"})
+    payload = {
+        "recipient": "person@example.com",
+        "channel": "email",
+        "message": "Hello",
+    }
+    first = client.post(
+        "/notifications", json=payload, headers={"Idempotency-Key": "api-key"}
+    )
+    second = client.post(
+        "/notifications", json=payload, headers={"Idempotency-Key": "api-key"}
+    )
 
     assert first.status_code == second.status_code == 202
     assert first.get_json()["id"] == second.get_json()["id"]
@@ -80,12 +95,16 @@ def test_api_supports_idempotency_header_and_returns_same_notification(app):
 def test_api_rejects_idempotency_key_payload_conflict(app):
     client = app.test_client()
     headers = {"Idempotency-Key": "api-key"}
-    client.post("/notifications", json={
-        "recipient": "first", "channel": "email", "message": "Hello"
-    }, headers=headers)
-    response = client.post("/notifications", json={
-        "recipient": "second", "channel": "email", "message": "Hello"
-    }, headers=headers)
+    client.post(
+        "/notifications",
+        json={"recipient": "first", "channel": "email", "message": "Hello"},
+        headers=headers,
+    )
+    response = client.post(
+        "/notifications",
+        json={"recipient": "second", "channel": "email", "message": "Hello"},
+        headers=headers,
+    )
 
     assert response.status_code == 409
     assert response.get_json()["error"] == "idempotency_conflict"

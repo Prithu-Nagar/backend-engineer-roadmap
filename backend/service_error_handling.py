@@ -54,15 +54,18 @@ def call_dependency(operation: Callable[[], T]) -> T:
 
 
 def error_response(error: ServiceFailure):
-    return jsonify(
-        {
-            "error": {
-                "code": error.code,
-                "message": error.message,
-                "retryable": error.retryable,
+    return (
+        jsonify(
+            {
+                "error": {
+                    "code": error.code,
+                    "message": error.message,
+                    "retryable": error.retryable,
+                }
             }
-        }
-    ), error.status_code
+        ),
+        error.status_code,
+    )
 
 
 @app.errorhandler(ServiceFailure)

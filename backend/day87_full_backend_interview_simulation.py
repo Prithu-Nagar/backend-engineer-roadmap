@@ -15,7 +15,9 @@ class ApiError:
     status_code: int
 
 
-def validate_pagination(page: int, page_size: int, max_page_size: int = 100) -> tuple[int, int]:
+def validate_pagination(
+    page: int, page_size: int, max_page_size: int = 100
+) -> tuple[int, int]:
     """Validate one-based pagination and cap page size."""
     if page < 1:
         raise ValueError("page must be at least 1")

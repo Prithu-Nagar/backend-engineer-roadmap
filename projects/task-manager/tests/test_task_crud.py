@@ -39,7 +39,9 @@ def client(app):
     return app.test_client()
 
 
-def register(client, username="alice", email="alice@example.com", password="correct-horse"):
+def register(
+    client, username="alice", email="alice@example.com", password="correct-horse"
+):
     return client.post(
         "/api/auth/register",
         json={"username": username, "email": email, "password": password},
@@ -132,7 +134,10 @@ def test_user_can_create_and_list_only_own_tasks(client):
     assert created.status_code == 201
     assert "user_id" not in created.json["task"]
 
-    assert client.get("/api/tasks/", headers=headers).json["tasks"][0]["title"] == "My task"
+    assert (
+        client.get("/api/tasks/", headers=headers).json["tasks"][0]["title"]
+        == "My task"
+    )
 
 
 def test_user_cannot_read_another_users_task(client, app):
@@ -183,8 +188,6 @@ def test_admin_can_list_tasks_across_owners(client, app):
             app.config["JWT_SECRET"],
             algorithm="HS256",
         )
-    response = client.get(
-        "/api/tasks/", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.get("/api/tasks/", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert [task["title"] for task in response.json["tasks"]] == ["Alice task"]

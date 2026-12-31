@@ -24,11 +24,13 @@ from app import create_app
 
 @pytest.fixture
 def client(tmp_path):
-    app = create_app({
-        "TESTING": True,
-        "DATABASE": str(tmp_path / "chat.sqlite3"),
-        "SECRET_KEY": "test-secret",
-    })
+    app = create_app(
+        {
+            "TESTING": True,
+            "DATABASE": str(tmp_path / "chat.sqlite3"),
+            "SECRET_KEY": "test-secret",
+        }
+    )
     return app.test_client()
 
 
@@ -58,13 +60,17 @@ def connect_websocket(url):
 
 
 def register(client, username):
-    response = client.post("/auth/register", json={"username": username, "password": "correct-horse"})
+    response = client.post(
+        "/auth/register", json={"username": username, "password": "correct-horse"}
+    )
     assert response.status_code == 201
     return response.get_json()["id"]
 
 
 def login(client, username):
-    response = client.post("/auth/login", json={"username": username, "password": "correct-horse"})
+    response = client.post(
+        "/auth/login", json={"username": username, "password": "correct-horse"}
+    )
     assert response.status_code == 200
     return {"Authorization": f"Bearer {response.get_json()['access_token']}"}
 
@@ -79,26 +85,42 @@ def test_room_membership_message_persistence_and_history(client):
     assert room.status_code == 201
     room_id = room.get_json()["id"]
 
-    denied = client.post(f"/rooms/{room_id}/messages", json={"body": "nope"}, headers=member_headers)
+    denied = client.post(
+        f"/rooms/{room_id}/messages", json={"body": "nope"}, headers=member_headers
+    )
     assert denied.status_code == 403
-    assert client.post(
-        f"/rooms/{room_id}/members", json={"user_id": member_id}, headers=owner_headers
-    ).status_code == 200
+    assert (
+        client.post(
+            f"/rooms/{room_id}/members",
+            json={"user_id": member_id},
+            headers=owner_headers,
+        ).status_code
+        == 200
+    )
 
-    first = client.post(f"/rooms/{room_id}/messages", json={"body": "hello"}, headers=member_headers)
-    second = client.post(f"/rooms/{room_id}/messages", json={"body": "world"}, headers=owner_headers)
+    first = client.post(
+        f"/rooms/{room_id}/messages", json={"body": "hello"}, headers=member_headers
+    )
+    second = client.post(
+        f"/rooms/{room_id}/messages", json={"body": "world"}, headers=owner_headers
+    )
     assert first.status_code == second.status_code == 201
     assert first.get_json()["sender_username"] == "bob"
 
     # A fresh app instance proves messages are stored in SQLite, not process memory.
-    reopened = create_app({
-        "TESTING": True,
-        "DATABASE": client.application.config["DATABASE"],
-        "SECRET_KEY": "test-secret",
-    }).test_client()
+    reopened = create_app(
+        {
+            "TESTING": True,
+            "DATABASE": client.application.config["DATABASE"],
+            "SECRET_KEY": "test-secret",
+        }
+    ).test_client()
     history = reopened.get(f"/rooms/{room_id}/messages", headers=member_headers)
     assert history.status_code == 200
-    assert [item["body"] for item in history.get_json()["messages"]] == ["hello", "world"]
+    assert [item["body"] for item in history.get_json()["messages"]] == [
+        "hello",
+        "world",
+    ]
 
 
 def test_authentication_and_room_owner_authorization(client):
@@ -106,25 +128,45 @@ def test_authentication_and_room_owner_authorization(client):
     register(client, "outsider")
     owner_headers = login(client, "owner")
     outsider_headers = login(client, "outsider")
-    room_id = client.post("/rooms", json={"name": "private"}, headers=owner_headers).get_json()["id"]
+    room_id = client.post(
+        "/rooms", json={"name": "private"}, headers=owner_headers
+    ).get_json()["id"]
 
     assert client.get(f"/rooms/{room_id}/messages").status_code == 401
-    assert client.post(
-        f"/rooms/{room_id}/members",
-        json={"user_id": 1},
-        headers=outsider_headers,
-    ).status_code == 403
-    assert client.get(f"/rooms/{room_id}/messages", headers=outsider_headers).status_code == 403
+    assert (
+        client.post(
+            f"/rooms/{room_id}/members",
+            json={"user_id": 1},
+            headers=outsider_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(f"/rooms/{room_id}/messages", headers=outsider_headers).status_code
+        == 403
+    )
 
 
 def test_message_validation_and_cursor_pagination(client):
     register(client, "alice")
     headers = login(client, "alice")
-    room_id = client.post("/rooms", json={"name": "general"}, headers=headers).get_json()["id"]
+    room_id = client.post(
+        "/rooms", json={"name": "general"}, headers=headers
+    ).get_json()["id"]
 
-    assert client.post(f"/rooms/{room_id}/messages", json={"body": "  "}, headers=headers).status_code == 400
+    assert (
+        client.post(
+            f"/rooms/{room_id}/messages", json={"body": "  "}, headers=headers
+        ).status_code
+        == 400
+    )
     for body in ("one", "two", "three"):
-        assert client.post(f"/rooms/{room_id}/messages", json={"body": body}, headers=headers).status_code == 201
+        assert (
+            client.post(
+                f"/rooms/{room_id}/messages", json={"body": body}, headers=headers
+            ).status_code
+            == 201
+        )
 
     page = client.get(f"/rooms/{room_id}/messages?limit=2", headers=headers).get_json()
     assert [message["body"] for message in page["messages"]] == ["two", "three"]
@@ -137,19 +179,28 @@ def test_message_validation_and_cursor_pagination(client):
 
 def test_duplicate_registration_and_invalid_pagination(client):
     register(client, "alice")
-    assert client.post(
-        "/auth/register", json={"username": "alice", "password": "correct-horse"}
-    ).status_code == 409
+    assert (
+        client.post(
+            "/auth/register", json={"username": "alice", "password": "correct-horse"}
+        ).status_code
+        == 409
+    )
     headers = login(client, "alice")
-    room_id = client.post("/rooms", json={"name": "general"}, headers=headers).get_json()["id"]
-    assert client.get(f"/rooms/{room_id}/messages?limit=0", headers=headers).status_code == 400
-
+    room_id = client.post(
+        "/rooms", json={"name": "general"}, headers=headers
+    ).get_json()["id"]
+    assert (
+        client.get(f"/rooms/{room_id}/messages?limit=0", headers=headers).status_code
+        == 400
+    )
 
 
 def test_rest_message_client_id_is_idempotent(client):
     register(client, "alice")
     headers = login(client, "alice")
-    room_id = client.post("/rooms", json={"name": "general"}, headers=headers).get_json()["id"]
+    room_id = client.post(
+        "/rooms", json={"name": "general"}, headers=headers
+    ).get_json()["id"]
     payload = {"body": "retry-safe", "client_message_id": "client-1"}
     first = client.post(f"/rooms/{room_id}/messages", json=payload, headers=headers)
     retry = client.post(f"/rooms/{room_id}/messages", json=payload, headers=headers)
@@ -164,7 +215,9 @@ def test_rest_message_client_id_is_idempotent(client):
 def test_websocket_auth_send_receive_and_reconnect_deduplication(client, websocket_url):
     register(client, "alice")
     headers = login(client, "alice")
-    room_id = client.post("/rooms", json={"name": "general"}, headers=headers).get_json()["id"]
+    room_id = client.post(
+        "/rooms", json={"name": "general"}, headers=headers
+    ).get_json()["id"]
     token = headers["Authorization"].split(" ", 1)[1]
 
     with connect_websocket(f"{websocket_url}/ws/rooms/{room_id}") as ws:
@@ -187,7 +240,6 @@ def test_websocket_auth_send_receive_and_reconnect_deduplication(client, websock
         assert replay["message"]["id"] == delivered["message"]["id"]
 
 
-
 def test_malformed_bearer_token_is_rejected(client):
     response = client.get(
         "/rooms",
@@ -196,13 +248,14 @@ def test_malformed_bearer_token_is_rejected(client):
     assert response.status_code == 401
 
 
-
 def test_websocket_rejects_non_member(client, websocket_url):
     register(client, "owner")
     register(client, "outsider")
     owner_headers = login(client, "owner")
     outsider_token = login(client, "outsider")["Authorization"].split(" ", 1)[1]
-    room_id = client.post("/rooms", json={"name": "private"}, headers=owner_headers).get_json()["id"]
+    room_id = client.post(
+        "/rooms", json={"name": "private"}, headers=owner_headers
+    ).get_json()["id"]
 
     with connect_websocket(f"{websocket_url}/ws/rooms/{room_id}") as ws:
         ws.send(json.dumps({"token": outsider_token}))
@@ -210,18 +263,22 @@ def test_websocket_rejects_non_member(client, websocket_url):
         assert rejection == {"type": "error", "error": "forbidden"}
 
 
-
 def test_websocket_broadcast_reaches_other_room_members(client, websocket_url):
     register(client, "alice")
     bob_id = register(client, "bob")
     alice_headers = login(client, "alice")
     bob_headers = login(client, "bob")
-    room_id = client.post("/rooms", json={"name": "general"}, headers=alice_headers).get_json()["id"]
-    assert client.post(
-        f"/rooms/{room_id}/members",
-        json={"user_id": bob_id},
-        headers=alice_headers,
-    ).status_code == 200
+    room_id = client.post(
+        "/rooms", json={"name": "general"}, headers=alice_headers
+    ).get_json()["id"]
+    assert (
+        client.post(
+            f"/rooms/{room_id}/members",
+            json={"user_id": bob_id},
+            headers=alice_headers,
+        ).status_code
+        == 200
+    )
 
     alice_token = alice_headers["Authorization"].split(" ", 1)[1]
     bob_token = bob_headers["Authorization"].split(" ", 1)[1]
@@ -231,11 +288,15 @@ def test_websocket_broadcast_reaches_other_room_members(client, websocket_url):
         with connect_websocket(f"{websocket_url}/ws/rooms/{room_id}") as bob_ws:
             bob_ws.send(json.dumps({"token": bob_token}))
             assert json.loads(bob_ws.receive())["type"] == "ready"
-            alice_ws.send(json.dumps({
-                "type": "send",
-                "body": "broadcast to the room",
-                "client_message_id": "broadcast-1",
-            }))
+            alice_ws.send(
+                json.dumps(
+                    {
+                        "type": "send",
+                        "body": "broadcast to the room",
+                        "client_message_id": "broadcast-1",
+                    }
+                )
+            )
             alice_event = json.loads(alice_ws.receive())
             bob_event = json.loads(bob_ws.receive())
 

@@ -23,9 +23,7 @@ def test_task_not_found_error():
 
     assert status_code == 404
     assert response["error"]["code"] == "TASK_NOT_FOUND"
-    assert response["error"]["message"] == (
-        "The requested task was not found."
-    )
+    assert response["error"]["message"] == ("The requested task was not found.")
 
 
 def test_forbidden_error():

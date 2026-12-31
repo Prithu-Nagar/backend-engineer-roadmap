@@ -6,6 +6,7 @@ Time Complexity: O(log n)
 Space Complexity: O(1)
 """
 
+
 class Solution:
     def searchInsert(self, nums, target):
         left = 0

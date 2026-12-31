@@ -46,7 +46,11 @@ def min_window_substring(source: str, target: str) -> str:
             if required[outgoing] > 0:
                 missing += 1
             left += 1
-    return "" if best_length == float("inf") else source[best_start:best_start + best_length]
+    return (
+        ""
+        if best_length == float("inf")
+        else source[best_start : best_start + best_length]
+    )
 
 
 def network_delay_time(edges: list[tuple[int, int, int]], n: int, source: int) -> int:

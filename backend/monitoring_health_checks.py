@@ -32,4 +32,4 @@ def readiness():
         "status": "ok" if ready else "not_ready",
         "check": "readiness",
         "dependencies": checks,
-    }, 200 if ready else 503
+    }, (200 if ready else 503)

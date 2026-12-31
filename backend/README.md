@@ -8,6 +8,25 @@ The focus is on understanding how web applications work, building REST APIs with
 
 ## Topics
 
+> **Repository reorganization :** standalone distributed-systems
+> material — `websocket_concepts.py`, `event_driven_api_patterns.py`,
+> `streaming_responses.py`, `background_jobs.py`, `job_scheduling.py`, and
+> `distributed_systems_interview.md` — now lives in
+> [`../distributed-systems/`](../distributed-systems/).
+>
+> Framework and auth/testing learning modules have also been relocated:
+> `flask_basics.py` and `flask_testing.py` now live under
+> [`./flask/`](./flask/), `fastapi_testing.py`,
+> `fastapi_validation_response_models.py`, and `fastapi_authentication.py`
+> now live under [`./fastapi/`](./fastapi/), the auth learning modules
+> (`authentication.py`, `authorization.py`, `jwt_authentication.py`, and
+> `auth_security_review.py`) now live in [`../authentication/`](../authentication/),
+> and the testing learning modules (`testing_basics.py` and
+> `ai_service_testing.py`) now live in [`../testing/`](../testing/).
+>
+> The historical day-log entries below keep their original day-`N` paths for
+> record-keeping; follow the links for the current locations.
+
 ### HTTP Fundamentals
 
 Covers the fundamentals of HTTP communication between clients and servers.
@@ -1052,7 +1071,7 @@ Day 48 adds dependency supply-chain controls to the backend workflow.
 Topics include:
 
 - Exact dependency version pinning
-- Reproducible installation from `python/requirements.txt`
+- Reproducible installation from `python-fundamentals/requirements.txt`
 - Dependency vulnerability scanning with `pip-audit`
 - Treating dependency updates as security-sensitive changes
 - Failing CI when the pinned dependency set contains an audit finding

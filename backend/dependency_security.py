@@ -5,7 +5,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-EXACT_REQUIREMENT = re.compile(r"^([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9_.-]*)$")
+EXACT_REQUIREMENT = re.compile(
+    r"^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[A-Za-z0-9,._ -]+\])?==([0-9][A-Za-z0-9._-]*)$"
+)
 
 
 def dependency_names(requirements_text: str) -> list[str]:
@@ -27,7 +29,7 @@ def dependency_names(requirements_text: str) -> list[str]:
 
 
 def validate_requirements_file(
-    path: str | Path = "python/requirements.txt",
+    path: str | Path = "python-fundamentals/requirements.txt",
 ) -> list[str]:
     """Validate that every active dependency is pinned to an exact version."""
     requirements_text = Path(path).read_text(encoding="utf-8")
@@ -35,7 +37,7 @@ def validate_requirements_file(
 
 
 def pip_audit_command(
-    path: str = "python/requirements.txt",
+    path: str = "python-fundamentals/requirements.txt",
 ) -> list[str]:
     """Return the CI command used to scan the pinned dependency set."""
     return ["python", "-m", "pip_audit", "-r", path]

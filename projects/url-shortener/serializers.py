@@ -52,9 +52,7 @@ class ShortURLSerializer(serializers.ModelSerializer):
 
     def validate_expires_at(self, value):
         if value is not None and value <= timezone.now():
-            raise serializers.ValidationError(
-                "expires_at must be in the future."
-            )
+            raise serializers.ValidationError("expires_at must be in the future.")
 
         return value
 
@@ -71,8 +69,7 @@ class ShortURLSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         for _ in range(10):
             short_code = "".join(
-                secrets.choice(SHORT_CODE_ALPHABET)
-                for _ in range(SHORT_CODE_LENGTH)
+                secrets.choice(SHORT_CODE_ALPHABET) for _ in range(SHORT_CODE_LENGTH)
             )
             try:
                 # The unique database constraint is the final authority when

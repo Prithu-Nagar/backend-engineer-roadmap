@@ -62,7 +62,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: |
-            python/requirements.txt
+            python-fundamentals/requirements.txt
             projects/**/requirements*.txt
 
       - name: Install project dependencies
@@ -99,18 +99,18 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: python/requirements.txt
+          cache-dependency-path: python-fundamentals/requirements.txt
 
       - name: Install quality tools and aggregate dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r python/requirements.txt ruff pip-audit
+          python -m pip install -r python-fundamentals/requirements.txt ruff pip-audit
 
       - name: Lint Python files
         run: ruff check . --exclude .git --exclude .pytest_cache
 
       - name: Audit aggregate dependencies
-        run: python -m pip_audit -r python/requirements.txt
+        run: python -m pip_audit -r python-fundamentals/requirements.txt
 
       - name: Audit project dependency manifests
         run: |

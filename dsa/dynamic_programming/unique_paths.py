@@ -9,6 +9,7 @@ Space Complexity:
 O(n)
 """
 
+
 def unique_paths(m: int, n: int) -> int:
     dp = [1] * n
 

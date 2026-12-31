@@ -17,6 +17,7 @@ class TreeNode:
 
 def is_valid_bst(root: TreeNode | None) -> bool:
     """Validate the BST ordering invariant using bounds."""
+
     def validate(node: TreeNode | None, lower: int | None, upper: int | None) -> bool:
         if node is None:
             return True

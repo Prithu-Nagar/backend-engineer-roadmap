@@ -43,7 +43,8 @@ def create_app(
                 recipient=payload.get("recipient"),
                 channel=payload.get("channel"),
                 message=payload.get("message"),
-                idempotency_key=request.headers.get("Idempotency-Key") or payload.get("idempotency_key"),
+                idempotency_key=request.headers.get("Idempotency-Key")
+                or payload.get("idempotency_key"),
             )
         except IdempotencyConflictError as exc:
             return jsonify(error="idempotency_conflict", message=str(exc)), 409

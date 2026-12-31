@@ -28,17 +28,60 @@ def register():
     """Create a regular user account; public registration cannot grant admin."""
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return jsonify({"error": {"code": "INVALID_REQUEST", "message": "A JSON object is required."}}), 400
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "A JSON object is required.",
+                    }
+                }
+            ),
+            400,
+        )
 
     username = data.get("username")
     email = data.get("email")
     password = data.get("password")
-    if not all(isinstance(value, str) and value.strip() for value in (username, email, password)):
-        return jsonify({"error": {"code": "INVALID_REQUEST", "message": "Username, email, and password are required."}}), 400
+    if not all(
+        isinstance(value, str) and value.strip()
+        for value in (username, email, password)
+    ):
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "Username, email, and password are required.",
+                    }
+                }
+            ),
+            400,
+        )
     if len(username.strip()) > 100 or len(email.strip()) > 255:
-        return jsonify({"error": {"code": "INVALID_REQUEST", "message": "Username or email is too long."}}), 400
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "Username or email is too long.",
+                    }
+                }
+            ),
+            400,
+        )
     if len(password) < current_app.config["PASSWORD_MIN_LENGTH"]:
-        return jsonify({"error": {"code": "INVALID_REQUEST", "message": f"Password must contain at least {current_app.config['PASSWORD_MIN_LENGTH']} characters."}}), 400
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": f"Password must contain at least {current_app.config['PASSWORD_MIN_LENGTH']} characters.",
+                    }
+                }
+            ),
+            400,
+        )
 
     normalized_email = email.strip().lower()
     normalized_username = username.strip()
@@ -46,7 +89,17 @@ def register():
         or_(User.username == normalized_username, User.email == normalized_email)
     ).first()
     if existing:
-        return jsonify({"error": {"code": "ACCOUNT_EXISTS", "message": "Username or email is already registered."}}), 409
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "ACCOUNT_EXISTS",
+                        "message": "Username or email is already registered.",
+                    }
+                }
+            ),
+            409,
+        )
 
     user = User(
         username=normalized_username,
@@ -59,11 +112,31 @@ def register():
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        return jsonify({"error": {"code": "ACCOUNT_EXISTS", "message": "Username or email is already registered."}}), 409
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "ACCOUNT_EXISTS",
+                        "message": "Username or email is already registered.",
+                    }
+                }
+            ),
+            409,
+        )
 
-    return jsonify({
-        "user": {"id": user.id, "username": user.username, "email": user.email, "role": user.role}
-    }), 201
+    return (
+        jsonify(
+            {
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                    "role": user.role,
+                }
+            }
+        ),
+        201,
+    )
 
 
 @auth_bp.post("/login")
@@ -71,24 +144,59 @@ def login():
     """Verify credentials and return a short-lived JWT access token."""
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return jsonify({"error": {"code": "INVALID_CREDENTIALS", "message": "Invalid username/email or password."}}), 401
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_CREDENTIALS",
+                        "message": "Invalid username/email or password.",
+                    }
+                }
+            ),
+            401,
+        )
 
     identity = data.get("username") or data.get("email")
     password = data.get("password")
     if not isinstance(identity, str) or not isinstance(password, str):
-        return jsonify({"error": {"code": "INVALID_CREDENTIALS", "message": "Invalid username/email or password."}}), 401
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_CREDENTIALS",
+                        "message": "Invalid username/email or password.",
+                    }
+                }
+            ),
+            401,
+        )
 
     user = User.query.filter(
         or_(User.username == identity.strip(), User.email == identity.strip().lower())
     ).first()
     if user is None or not verify_password(password, user.password_hash):
-        return jsonify({"error": {"code": "INVALID_CREDENTIALS", "message": "Invalid username/email or password."}}), 401
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "INVALID_CREDENTIALS",
+                        "message": "Invalid username/email or password.",
+                    }
+                }
+            ),
+            401,
+        )
 
-    return jsonify({
-        "access_token": create_access_token(user),
-        "token_type": "Bearer",
-        "expires_in": current_app.config["JWT_ACCESS_TOKEN_TTL_SECONDS"],
-    }), 200
+    return (
+        jsonify(
+            {
+                "access_token": create_access_token(user),
+                "token_type": "Bearer",
+                "expires_in": current_app.config["JWT_ACCESS_TOKEN_TTL_SECONDS"],
+            }
+        ),
+        200,
+    )
 
 
 @auth_bp.get("/me")
@@ -96,6 +204,16 @@ def login():
 def me():
     """Return the identity associated with the validated token."""
     user = g.current_user
-    return jsonify({
-        "user": {"id": user.id, "username": user.username, "email": user.email, "role": user.role}
-    }), 200
+    return (
+        jsonify(
+            {
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                    "role": user.role,
+                }
+            }
+        ),
+        200,
+    )

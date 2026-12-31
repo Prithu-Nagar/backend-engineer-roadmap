@@ -66,9 +66,13 @@ if __name__ == "__main__":
         severity=IncidentSeverity.HIGH,
         summary="Elevated API error rate after deployment",
     )
-    incident.transition(IncidentState.ASSESSING, "Compared error rate with deployment timeline")
+    incident.transition(
+        IncidentState.ASSESSING, "Compared error rate with deployment timeline"
+    )
     incident.transition(IncidentState.MITIGATING, "Prepared rollback")
-    incident.transition(IncidentState.RECOVERING, "Rolled back and monitored health checks")
+    incident.transition(
+        IncidentState.RECOVERING, "Rolled back and monitored health checks"
+    )
     incident.resolve()
     for step in build_incident_runbook(incident):
         print(step)

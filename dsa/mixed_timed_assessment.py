@@ -77,7 +77,9 @@ def run_smoke_tests() -> None:
     assert rotting_oranges([[2, 1, 1], [1, 1, 0], [0, 1, 1]]) == 4
     assert rotting_oranges([[2, 1, 1], [0, 1, 1], [1, 0, 1]]) == -1
     assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [
-        [1, 6], [8, 10], [15, 18]
+        [1, 6],
+        [8, 10],
+        [15, 18],
     ]
 
 

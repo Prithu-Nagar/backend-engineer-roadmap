@@ -22,18 +22,12 @@ def insert(
     interval_count = len(intervals)
 
     # Add intervals that completely end before the new interval.
-    while (
-        index < interval_count
-        and intervals[index][1] < new_interval[0]
-    ):
+    while index < interval_count and intervals[index][1] < new_interval[0]:
         result.append(intervals[index])
         index += 1
 
     # Merge overlapping intervals.
-    while (
-        index < interval_count
-        and intervals[index][0] <= new_interval[1]
-    ):
+    while index < interval_count and intervals[index][0] <= new_interval[1]:
         new_interval[0] = min(
             new_interval[0],
             intervals[index][0],

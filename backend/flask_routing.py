@@ -79,8 +79,7 @@ def _validate_task_fields(data: dict, *, partial: bool = False) -> str | None:
         return "Description must be a string or null."
 
     if "status" in data and (
-        not isinstance(data["status"], str)
-        or data["status"] not in ALLOWED_STATUSES
+        not isinstance(data["status"], str) or data["status"] not in ALLOWED_STATUSES
     ):
         return "Status must be pending, in_progress, or completed."
 
@@ -162,9 +161,9 @@ def get_tasks():
     if params["search"]:
         filters.append(Task.title.ilike(f"%{params['search']}%"))
 
-    total = db.session.scalar(
-        select(func.count()).select_from(Task).where(*filters)
-    ) or 0
+    total = (
+        db.session.scalar(select(func.count()).select_from(Task).where(*filters)) or 0
+    )
     ordering = (
         params["sort_column"].asc()
         if params["sort_order"] == "asc"
@@ -180,17 +179,22 @@ def get_tasks():
     tasks = db.session.scalars(statement).all()
     pages = (total + params["per_page"] - 1) // params["per_page"]
 
-    return jsonify({
-        "tasks": [_task_payload(task) for task in tasks],
-        "pagination": {
-            "page": params["page"],
-            "per_page": params["per_page"],
-            "total": total,
-            "pages": pages,
-            "has_next": params["page"] < pages,
-            "has_previous": params["page"] > 1,
-        },
-    }), 200
+    return (
+        jsonify(
+            {
+                "tasks": [_task_payload(task) for task in tasks],
+                "pagination": {
+                    "page": params["page"],
+                    "per_page": params["per_page"],
+                    "total": total,
+                    "pages": pages,
+                    "has_next": params["page"] < pages,
+                    "has_previous": params["page"] > 1,
+                },
+            }
+        ),
+        200,
+    )
 
 
 @task_bp.get("/<int:task_id>")
@@ -278,7 +282,12 @@ def search_tasks():
     if g.current_user.role != "admin":
         statement = statement.where(Task.user_id == g.current_user.id)
     tasks = db.session.scalars(statement).all()
-    return jsonify({
-        "query": query,
-        "tasks": [_task_payload(task) for task in tasks],
-    }), 200
+    return (
+        jsonify(
+            {
+                "query": query,
+                "tasks": [_task_payload(task) for task in tasks],
+            }
+        ),
+        200,
+    )

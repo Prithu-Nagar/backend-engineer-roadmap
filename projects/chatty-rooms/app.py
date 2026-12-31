@@ -1,4 +1,5 @@
 """Authenticated chat API with durable history and room-scoped WebSockets."""
+
 from __future__ import annotations
 
 import base64
@@ -66,16 +67,23 @@ def _hash_password(password: str, salt: bytes | None = None) -> tuple[bytes, byt
 
 
 def _make_token(user_id: int, secret: str) -> str:
-    payload = _b64(json.dumps({"sub": user_id, "exp": int(time.time()) + 3600},
-                              separators=(",", ":")).encode())
-    signature = _b64(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
+    payload = _b64(
+        json.dumps(
+            {"sub": user_id, "exp": int(time.time()) + 3600}, separators=(",", ":")
+        ).encode()
+    )
+    signature = _b64(
+        hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest()
+    )
     return f"{payload}.{signature}"
 
 
 def _read_token(token: str, secret: str) -> int | None:
     try:
         payload, signature = token.split(".", 1)
-        expected = _b64(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
+        expected = _b64(
+            hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest()
+        )
         if not hmac.compare_digest(signature, expected):
             return None
         claims = json.loads(_unb64(payload))
@@ -89,8 +97,12 @@ def _read_token(token: str, secret: str) -> int | None:
 def create_app(config: dict[str, Any] | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
-        DATABASE=os.environ.get("CHAT_DATABASE", str(Path(__file__).with_name("chat.sqlite3"))),
-        SECRET_KEY=os.environ.get("CHAT_SECRET_KEY", "local-chat-secret-change-before-deployment"),
+        DATABASE=os.environ.get(
+            "CHAT_DATABASE", str(Path(__file__).with_name("chat.sqlite3"))
+        ),
+        SECRET_KEY=os.environ.get(
+            "CHAT_SECRET_KEY", "local-chat-secret-change-before-deployment"
+        ),
         MAX_MESSAGE_LENGTH=4000,
         MAX_PAGE_SIZE=100,
     )
@@ -129,14 +141,14 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
 
     with database() as connection:
         connection.executescript(SCHEMA)
-        columns = {row["name"] for row in connection.execute("PRAGMA table_info(messages)")}
+        columns = {
+            row["name"] for row in connection.execute("PRAGMA table_info(messages)")
+        }
         if "client_message_id" not in columns:
             connection.execute("ALTER TABLE messages ADD COLUMN client_message_id TEXT")
-        connection.execute(
-            """CREATE UNIQUE INDEX IF NOT EXISTS ux_messages_client_id
+        connection.execute("""CREATE UNIQUE INDEX IF NOT EXISTS ux_messages_client_id
                ON messages(room_id, sender_id, client_message_id)
-               WHERE client_message_id IS NOT NULL"""
-        )
+               WHERE client_message_id IS NOT NULL""")
 
     # The in-process registry supports a single application process. Durable
     # history remains the source of truth across disconnects and restarts.
@@ -148,22 +160,32 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         @wraps(function)
         def wrapped(*args, **kwargs):
             scheme, _, token = request.headers.get("Authorization", "").partition(" ")
-            user_id = _read_token(token, app.config["SECRET_KEY"]) if scheme.lower() == "bearer" else None
+            user_id = (
+                _read_token(token, app.config["SECRET_KEY"])
+                if scheme.lower() == "bearer"
+                else None
+            )
             if user_id is None:
                 return jsonify(error="unauthorized"), 401
             with database() as connection:
-                user = connection.execute("SELECT id, username FROM users WHERE id = ?", (user_id,)).fetchone()
+                user = connection.execute(
+                    "SELECT id, username FROM users WHERE id = ?", (user_id,)
+                ).fetchone()
             if user is None:
                 return jsonify(error="unauthorized"), 401
             g.user = user
             return function(*args, **kwargs)
+
         return wrapped
 
     def is_member(connection: sqlite3.Connection, room_id: int, user_id: int) -> bool:
-        return connection.execute(
-            "SELECT 1 FROM room_members WHERE room_id = ? AND user_id = ?",
-            (room_id, user_id),
-        ).fetchone() is not None
+        return (
+            connection.execute(
+                "SELECT 1 FROM room_members WHERE room_id = ? AND user_id = ?",
+                (room_id, user_id),
+            ).fetchone()
+            is not None
+        )
 
     @app.post("/auth/register")
     def register():
@@ -190,7 +212,11 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     @app.post("/auth/login")
     def login():
         data = request.get_json(silent=True)
-        if not isinstance(data, dict) or not isinstance(data.get("username"), str) or not isinstance(data.get("password"), str):
+        if (
+            not isinstance(data, dict)
+            or not isinstance(data.get("username"), str)
+            or not isinstance(data.get("password"), str)
+        ):
             return jsonify(error="invalid_credentials"), 400
         with database() as connection:
             user = connection.execute(
@@ -202,7 +228,13 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         _, candidate = _hash_password(data["password"], user["password_salt"])
         if not hmac.compare_digest(candidate, user["password_hash"]):
             return jsonify(error="invalid_credentials"), 401
-        return jsonify(access_token=_make_token(user["id"], app.config["SECRET_KEY"]), token_type="Bearer"), 200
+        return (
+            jsonify(
+                access_token=_make_token(user["id"], app.config["SECRET_KEY"]),
+                token_type="Bearer",
+            ),
+            200,
+        )
 
     @app.post("/rooms")
     @authenticated
@@ -232,12 +264,19 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         if not isinstance(member_id, int) or isinstance(member_id, bool):
             return jsonify(error="invalid_user_id"), 400
         with transaction() as connection:
-            room = connection.execute("SELECT owner_id FROM rooms WHERE id = ?", (room_id,)).fetchone()
+            room = connection.execute(
+                "SELECT owner_id FROM rooms WHERE id = ?", (room_id,)
+            ).fetchone()
             if room is None:
                 return jsonify(error="room_not_found"), 404
             if room["owner_id"] != g.user["id"]:
                 return jsonify(error="forbidden"), 403
-            if connection.execute("SELECT 1 FROM users WHERE id = ?", (member_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM users WHERE id = ?", (member_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="user_not_found"), 404
             connection.execute(
                 "INSERT OR IGNORE INTO room_members(room_id, user_id, joined_at) VALUES (?, ?, ?)",
@@ -262,16 +301,28 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     def send_message(room_id: int):
         data = request.get_json(silent=True)
         body = data.get("body") if isinstance(data, dict) else None
-        if not isinstance(body, str) or not body.strip() or len(body.strip()) > app.config["MAX_MESSAGE_LENGTH"]:
+        if (
+            not isinstance(body, str)
+            or not body.strip()
+            or len(body.strip()) > app.config["MAX_MESSAGE_LENGTH"]
+        ):
             return jsonify(error="invalid_message"), 400
         with transaction() as connection:
-            if connection.execute("SELECT 1 FROM rooms WHERE id = ?", (room_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM rooms WHERE id = ?", (room_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="room_not_found"), 404
             if not is_member(connection, room_id, g.user["id"]):
                 return jsonify(error="forbidden"), 403
-            client_message_id = data.get("client_message_id") if isinstance(data, dict) else None
+            client_message_id = (
+                data.get("client_message_id") if isinstance(data, dict) else None
+            )
             if client_message_id is not None and (
-                not isinstance(client_message_id, str) or not client_message_id.strip()
+                not isinstance(client_message_id, str)
+                or not client_message_id.strip()
                 or len(client_message_id) > 128
             ):
                 return jsonify(error="invalid_client_message_id"), 400
@@ -290,7 +341,13 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
             cursor = connection.execute(
                 """INSERT INTO messages(room_id, sender_id, body, created_at, client_message_id)
                    VALUES (?, ?, ?, ?, ?)""",
-                (room_id, g.user["id"], body.strip(), int(time.time()), client_message_id),
+                (
+                    room_id,
+                    g.user["id"],
+                    body.strip(),
+                    int(time.time()),
+                    client_message_id,
+                ),
             )
             message_id = cursor.lastrowid
             row = connection.execute(
@@ -306,13 +363,22 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     def message_history(room_id: int):
         try:
             limit = int(request.args.get("limit", 50))
-            before_id = int(request.args["before_id"]) if "before_id" in request.args else None
+            before_id = (
+                int(request.args["before_id"]) if "before_id" in request.args else None
+            )
         except ValueError:
             return jsonify(error="invalid_pagination"), 400
-        if not 1 <= limit <= app.config["MAX_PAGE_SIZE"] or (before_id is not None and before_id < 1):
+        if not 1 <= limit <= app.config["MAX_PAGE_SIZE"] or (
+            before_id is not None and before_id < 1
+        ):
             return jsonify(error="invalid_pagination"), 400
         with database() as connection:
-            if connection.execute("SELECT 1 FROM rooms WHERE id = ?", (room_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM rooms WHERE id = ?", (room_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="room_not_found"), 404
             if not is_member(connection, room_id, g.user["id"]):
                 return jsonify(error="forbidden"), 403
@@ -339,7 +405,11 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
             auth_frame = ws.receive(timeout=10)
             auth_data = json.loads(auth_frame) if isinstance(auth_frame, str) else {}
             token = auth_data.get("token") if isinstance(auth_data, dict) else None
-            user_id = _read_token(token, app.config["SECRET_KEY"]) if isinstance(token, str) else None
+            user_id = (
+                _read_token(token, app.config["SECRET_KEY"])
+                if isinstance(token, str)
+                else None
+            )
             if user_id is None:
                 ws.send(json.dumps({"type": "error", "error": "unauthorized"}))
                 return
@@ -368,13 +438,23 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
                     continue
                 body = payload.get("body")
                 client_message_id = payload.get("client_message_id")
-                if (not isinstance(body, str) or not body.strip()
-                    or len(body.strip()) > app.config["MAX_MESSAGE_LENGTH"]):
+                if (
+                    not isinstance(body, str)
+                    or not body.strip()
+                    or len(body.strip()) > app.config["MAX_MESSAGE_LENGTH"]
+                ):
                     ws.send(json.dumps({"type": "error", "error": "invalid_message"}))
                     continue
-                if (not isinstance(client_message_id, str) or not client_message_id.strip()
-                    or len(client_message_id) > 128):
-                    ws.send(json.dumps({"type": "error", "error": "invalid_client_message_id"}))
+                if (
+                    not isinstance(client_message_id, str)
+                    or not client_message_id.strip()
+                    or len(client_message_id) > 128
+                ):
+                    ws.send(
+                        json.dumps(
+                            {"type": "error", "error": "invalid_client_message_id"}
+                        )
+                    )
                     continue
                 with transaction() as connection:
                     if not is_member(connection, room_id, user_id):
@@ -393,16 +473,27 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
                             """INSERT INTO messages
                                (room_id, sender_id, body, created_at, client_message_id)
                                VALUES (?, ?, ?, ?, ?)""",
-                            (room_id, user_id, body.strip(), int(time.time()), client_message_id),
+                            (
+                                room_id,
+                                user_id,
+                                body.strip(),
+                                int(time.time()),
+                                client_message_id,
+                            ),
                         )
                         row = connection.execute(
                             """SELECT m.id, m.room_id, m.sender_id,
                                       u.username AS sender_username, m.body, m.created_at,
                                       m.client_message_id
                                FROM messages m JOIN users u ON u.id = m.sender_id
-                               WHERE m.id = ?""", (cursor.lastrowid,)
+                               WHERE m.id = ?""",
+                            (cursor.lastrowid,),
                         ).fetchone()
-                event = {"type": "message", "message": dict(row), "duplicate": duplicate}
+                event = {
+                    "type": "message",
+                    "message": dict(row),
+                    "duplicate": duplicate,
+                }
                 encoded = json.dumps(event)
                 if duplicate:
                     # A retry needs an acknowledgement, not a second room-wide

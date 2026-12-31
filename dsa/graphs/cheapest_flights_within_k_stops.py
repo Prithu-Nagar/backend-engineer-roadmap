@@ -32,9 +32,7 @@ class Solution:
         # A state includes the number of edges used because reaching the same
         # city with fewer stops can be more useful than reaching it more cheaply.
         max_edges = k + 1
-        best: list[list[float]] = [
-            [float("inf")] * (max_edges + 1) for _ in range(n)
-        ]
+        best: list[list[float]] = [[float("inf")] * (max_edges + 1) for _ in range(n)]
         best[src][0] = 0
 
         min_heap: list[tuple[int, int, int]] = [(0, src, 0)]

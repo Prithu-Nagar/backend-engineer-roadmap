@@ -19,16 +19,13 @@ class Notification:
 
 
 class NotificationRepository(Protocol):
-    def save(self, notification: Notification) -> Notification:
-        ...
+    def save(self, notification: Notification) -> Notification: ...
 
-    def get(self, notification_id: int) -> Notification | None:
-        ...
+    def get(self, notification_id: int) -> Notification | None: ...
 
 
 class NotificationSender(Protocol):
-    def send(self, notification: Notification) -> None:
-        ...
+    def send(self, notification: Notification) -> None: ...
 
 
 class InMemoryNotificationRepository:
@@ -91,8 +88,10 @@ def build_application() -> NotificationService:
 
 if __name__ == "__main__":
     service = build_application()
-    print(service.create_and_send(
-        notification_id=1,
-        recipient="user@example.com",
-        message="Your report is ready.",
-    ))
+    print(
+        service.create_and_send(
+            notification_id=1,
+            recipient="user@example.com",
+            message="Your report is ready.",
+        )
+    )

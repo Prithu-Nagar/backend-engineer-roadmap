@@ -27,8 +27,7 @@ class ToolExecutor(Protocol):
         arguments: dict[str, Any],
         *,
         allowed_tools: set[str],
-    ) -> dict[str, Any]:
-        ...
+    ) -> dict[str, Any]: ...
 
 
 def validate_tool_request(request: ToolCallRequest) -> None:

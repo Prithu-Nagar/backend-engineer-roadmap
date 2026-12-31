@@ -72,7 +72,6 @@ def test_response_schema_excludes_internal_ownership_and_auth_fields():
     }
 
 
-
 def test_contract_enumerations_and_pagination_limits_are_stable():
     assert schemas.TASK_STATUSES == {
         "pending",

@@ -25,7 +25,7 @@ class LRUCache:
 
         self.capacity = capacity
         self.cache: dict[int, _Node] = {}
-        self.left = _Node()   # least-recently-used sentinel
+        self.left = _Node()  # least-recently-used sentinel
         self.right = _Node()  # most-recently-used sentinel
         self.left.next = self.right
         self.right.prev = self.left

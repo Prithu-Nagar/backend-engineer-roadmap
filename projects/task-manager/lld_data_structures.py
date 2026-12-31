@@ -34,14 +34,11 @@ class Task:
 
 
 class TaskStore(Protocol):
-    def get(self, task_id: int) -> Task:
-        ...
+    def get(self, task_id: int) -> Task: ...
 
-    def save(self, task: Task) -> None:
-        ...
+    def save(self, task: Task) -> None: ...
 
-    def list_for_assignee(self, assignee_id: int) -> Iterable[Task]:
-        ...
+    def list_for_assignee(self, assignee_id: int) -> Iterable[Task]: ...
 
 
 class InMemoryTaskStore:
@@ -59,9 +56,9 @@ class InMemoryTaskStore:
 
     def list_for_assignee(self, assignee_id: int) -> Iterable[Task]:
         return [
-            task for task in self._tasks.values()
-            if task.assignee_id == assignee_id
+            task for task in self._tasks.values() if task.assignee_id == assignee_id
         ]
+
 
 class TaskService:
     def __init__(self, store: TaskStore) -> None:
@@ -76,9 +73,7 @@ class TaskService:
                 if self._store.get(dependency_id).status != TaskStatus.DONE
             ]
             if incomplete:
-                raise ValueError(
-                    f"Task has incomplete dependencies: {incomplete}"
-                )
+                raise ValueError(f"Task has incomplete dependencies: {incomplete}")
 
         task.complete()
         self._store.save(task)

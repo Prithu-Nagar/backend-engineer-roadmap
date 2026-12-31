@@ -24,10 +24,7 @@ class Solution:
 
         while left < right:
             speed = left + (right - left) // 2
-            hours_needed = sum(
-                (pile + speed - 1) // speed
-                for pile in piles
-            )
+            hours_needed = sum((pile + speed - 1) // speed for pile in piles)
 
             if hours_needed <= h:
                 right = speed

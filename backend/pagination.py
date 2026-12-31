@@ -76,11 +76,7 @@ def get_paginated_tasks():
     if completed in {"true", "false"}:
         completed_value = completed == "true"
 
-        tasks = [
-            task
-            for task in tasks
-            if task["completed"] == completed_value
-        ]
+        tasks = [task for task in tasks if task["completed"] == completed_value]
 
     sort_by = request.args.get("sort_by", "id")
     sort_order = request.args.get("sort_order", "asc")
@@ -88,14 +84,10 @@ def get_paginated_tasks():
     allowed_sort_fields = {"id", "title", "priority"}
 
     if sort_by not in allowed_sort_fields:
-        return jsonify({
-            "error": "Invalid sort_by field"
-        }), 400
+        return jsonify({"error": "Invalid sort_by field"}), 400
 
     if sort_order not in {"asc", "desc"}:
-        return jsonify({
-            "error": "sort_order must be 'asc' or 'desc'"
-        }), 400
+        return jsonify({"error": "sort_order must be 'asc' or 'desc'"}), 400
 
     tasks.sort(
         key=lambda task: task[sort_by],

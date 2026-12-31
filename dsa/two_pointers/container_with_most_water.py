@@ -8,10 +8,7 @@ class Solution:
             width = right - left
             current_height = min(height[left], height[right])
 
-            max_area = max(
-                max_area,
-                width * current_height
-            )
+            max_area = max(max_area, width * current_height)
 
             if height[left] < height[right]:
                 left += 1

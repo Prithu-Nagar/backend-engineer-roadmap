@@ -47,9 +47,7 @@ class TTLCache(Generic[T]):
         self._entries.pop(key, None)
 
 
-def cache_aside(
-    cache: TTLCache[T], key: str, loader: Callable[[], T]
-) -> T:
+def cache_aside(cache: TTLCache[T], key: str, loader: Callable[[], T]) -> T:
     """Return a cached value or load and populate the cache on a miss."""
     cached = cache.get(key)
     if cached is not None:

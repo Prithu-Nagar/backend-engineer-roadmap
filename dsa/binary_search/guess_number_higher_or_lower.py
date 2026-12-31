@@ -9,6 +9,7 @@ Space Complexity: O(1)
 # The guess API is already defined for you.
 # def guess(num: int) -> int:
 
+
 class Solution:
     def guessNumber(self, n):
         left = 1

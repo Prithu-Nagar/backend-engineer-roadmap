@@ -5,6 +5,7 @@ Topic:
 Dynamic Programming - 1D DP
 """
 
+
 class Solution:
     def rob(self, nums: list[int]) -> int:
         if not nums:
@@ -23,6 +24,7 @@ class Solution:
             )
 
         return current
+
 
 if __name__ == "__main__":
     solution = Solution()

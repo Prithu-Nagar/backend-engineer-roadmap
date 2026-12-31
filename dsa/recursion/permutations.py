@@ -13,7 +13,6 @@ After the recursive call completes, undo the choice.
 """
 
 
-
 def permute(nums: list[int]) -> list[list[int]]:
     """Return all possible permutations of nums."""
     result: list[list[int]] = []

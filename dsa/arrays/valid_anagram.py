@@ -12,6 +12,7 @@ Space Complexity:
 O(n)
 """
 
+
 class Solution:
     def isAnagram(self, s, t):
 
@@ -24,7 +25,6 @@ class Solution:
             count[c] = count.get(c, 0) + 1
 
         for c in t:
-
             if c not in count:
                 return False
 

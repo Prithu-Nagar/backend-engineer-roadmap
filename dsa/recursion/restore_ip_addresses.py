@@ -14,6 +14,7 @@ Space Complexity:
 O(n) auxiliary recursion space, excluding the returned addresses.
 """
 
+
 def restore_ip_addresses(s: str) -> list[str]:
     """Return all valid IPv4 addresses that can be formed from ``s``."""
     result: list[str] = []

@@ -25,12 +25,17 @@ from rag_ingestion import (
 
 def test_chunker_preserves_document_metadata_and_indexes_chunks():
     chunker = DocumentChunker(chunk_size=12, overlap=3)
-    chunks = chunker.split(SourceDocument("doc-1", "alpha beta gamma delta", {"source": "guide.md"}))
+    chunks = chunker.split(
+        SourceDocument("doc-1", "alpha beta gamma delta", {"source": "guide.md"})
+    )
     assert len(chunks) > 1
     assert chunks[0].document_id == "doc-1"
     assert chunks[0].metadata["source"] == "guide.md"
     assert chunks[0].metadata["chunk_index"] == "0"
-    assert all("start_char" in chunk.metadata and "end_char" in chunk.metadata for chunk in chunks)
+    assert all(
+        "start_char" in chunk.metadata and "end_char" in chunk.metadata
+        for chunk in chunks
+    )
 
 
 def test_text_file_loader_reads_content_and_source_metadata(tmp_path):
@@ -63,8 +68,16 @@ def test_hashing_embedder_is_deterministic_and_normalized():
 
 def test_ingestion_pipeline_chunks_embeds_and_indexes_documents():
     store = InMemoryVectorStore()
-    pipeline = DocumentIngestionPipeline(DocumentChunker(20, 4), HashingEmbeddingProvider(), store)
-    chunks = pipeline.ingest([SourceDocument("guide", "RAG uses retrieval and embeddings.", {"kind": "guide"})])
+    pipeline = DocumentIngestionPipeline(
+        DocumentChunker(20, 4), HashingEmbeddingProvider(), store
+    )
+    chunks = pipeline.ingest(
+        [
+            SourceDocument(
+                "guide", "RAG uses retrieval and embeddings.", {"kind": "guide"}
+            )
+        ]
+    )
     assert chunks
     assert len(store) == len(chunks)
     assert chunks[0].metadata["kind"] == "guide"
@@ -72,7 +85,9 @@ def test_ingestion_pipeline_chunks_embeds_and_indexes_documents():
 
 def test_ingestion_pipeline_skips_embedding_for_empty_input():
     store = InMemoryVectorStore()
-    pipeline = DocumentIngestionPipeline(DocumentChunker(), HashingEmbeddingProvider(), store)
+    pipeline = DocumentIngestionPipeline(
+        DocumentChunker(), HashingEmbeddingProvider(), store
+    )
     assert pipeline.ingest([SourceDocument("empty", "")]) == []
     assert len(store) == 0
 
@@ -117,7 +132,9 @@ def test_openai_embedding_adapter_parses_provider_response(monkeypatch):
             for index, _ in enumerate(payload["input"])
         ]
         response = MagicMock()
-        response.__enter__.return_value.read.return_value = json.dumps({"data": data}).encode()
+        response.__enter__.return_value.read.return_value = json.dumps(
+            {"data": data}
+        ).encode()
         return response
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
@@ -135,19 +152,21 @@ def test_openai_embedding_adapter_requires_credentials(monkeypatch):
 def test_existing_lexical_retriever_and_agent_remain_compatible():
     lexical = LexicalRetriever([DocumentChunk("existing", "RAG retrieval context")])
     assert lexical.search("RAG")
-    output = build_demo_agent().run("How should RAG retrieval be separated from answer generation?")
+    output = build_demo_agent().run(
+        "How should RAG retrieval be separated from answer generation?"
+    )
     assert "Retrieved context:" in output
     assert "rag-retrieval" in output
     assert "Tool result:" in build_demo_agent().run("status retrieval-service")
 
 
-
 def test_tool_registry_rejects_unknown_empty_and_oversized_arguments():
     from rag_agent import Tool, ToolRegistry
 
-    registry = ToolRegistry([
-        Tool("lookup", "Lookup a service", lambda args: args["service"], "service")
-    ], max_argument_length=8)
+    registry = ToolRegistry(
+        [Tool("lookup", "Lookup a service", lambda args: args["service"], "service")],
+        max_argument_length=8,
+    )
 
     with pytest.raises(ValueError, match="not allowed"):
         registry.execute("unregistered", {"service": "api"})

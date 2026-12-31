@@ -31,7 +31,11 @@ class NotificationService:
         self.queue: Queue[str] = Queue()
 
     def enqueue(
-        self, *, recipient: str, channel: str, message: str,
+        self,
+        *,
+        recipient: str,
+        channel: str,
+        message: str,
         idempotency_key: str | None = None,
     ) -> Notification:
         recipient = recipient.strip() if isinstance(recipient, str) else ""
@@ -50,12 +54,20 @@ class NotificationService:
         with self._lock:
             if key and key in self._idempotency_index:
                 existing = self._notifications[self._idempotency_index[key]]
-                if (existing.recipient, existing.channel, existing.message) != (recipient, channel, message):
-                    raise IdempotencyConflictError("idempotency key was already used for a different request")
+                if (existing.recipient, existing.channel, existing.message) != (
+                    recipient,
+                    channel,
+                    message,
+                ):
+                    raise IdempotencyConflictError(
+                        "idempotency key was already used for a different request"
+                    )
                 return existing
 
             notification = Notification(
-                recipient=recipient, channel=channel, message=message,
+                recipient=recipient,
+                channel=channel,
+                message=message,
                 idempotency_key=key,
             )
             notification.status = NotificationStatus.QUEUED
@@ -81,7 +93,9 @@ class NotificationService:
             notification.next_retry_delay = None
             return notification
 
-    def mark_retrying(self, notification_id: str, error: str, delay: float) -> Notification:
+    def mark_retrying(
+        self, notification_id: str, error: str, delay: float
+    ) -> Notification:
         with self._lock:
             notification = self.get(notification_id)
             notification.status = NotificationStatus.RETRYING

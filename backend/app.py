@@ -21,6 +21,7 @@ else:  # pragma: no cover - Docker runs app.py as a top-level module
     from monitoring_health_checks import health_bp
     from pagination import pagination_bp
 
+
 def create_app(config_object: type[Config] | object | None = None) -> Flask:
     """Create an application with environment-specific database wiring."""
     app = Flask(__name__)

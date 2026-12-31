@@ -76,13 +76,16 @@ def get_task(task_id: int):
             message="The requested task was not found.",
         ).to_response()
 
-    return jsonify(
-        {
-            "id": 1,
-            "title": "Learn Flask",
-            "completed": False,
-        }
-    ), 200
+    return (
+        jsonify(
+            {
+                "id": 1,
+                "title": "Learn Flask",
+                "completed": False,
+            }
+        ),
+        200,
+    )
 
 
 @app.errorhandler(404)

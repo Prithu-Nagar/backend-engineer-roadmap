@@ -6,7 +6,6 @@ Space Complexity: O(h)
 """
 
 
-
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val
@@ -24,7 +23,6 @@ class Solution:
 
         remaining = targetSum - root.val
 
-        return (
-            self.hasPathSum(root.left, remaining)
-            or self.hasPathSum(root.right, remaining)
+        return self.hasPathSum(root.left, remaining) or self.hasPathSum(
+            root.right, remaining
         )

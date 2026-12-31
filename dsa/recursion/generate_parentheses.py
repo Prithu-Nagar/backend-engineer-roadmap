@@ -13,6 +13,7 @@ Space Complexity:
 O(n) auxiliary recursion space, excluding the returned results.
 """
 
+
 def generate_parenthesis(n: int) -> list[str]:
     """Return all well-formed parenthesis strings containing n pairs."""
     if n < 0:

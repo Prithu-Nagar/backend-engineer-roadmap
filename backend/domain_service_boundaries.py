@@ -20,11 +20,9 @@ class ShortURL:
 
 
 class ShortURLRepository(Protocol):
-    def get_by_code(self, short_code: str) -> ShortURL | None:
-        ...
+    def get_by_code(self, short_code: str) -> ShortURL | None: ...
 
-    def save(self, short_url: ShortURL) -> ShortURL:
-        ...
+    def save(self, short_url: ShortURL) -> ShortURL: ...
 
 
 class InMemoryShortURLRepository:
@@ -62,9 +60,7 @@ class URLShortenerService:
         if self._repository.get_by_code(normalized_code) is not None:
             raise ValueError("short_code already exists")
 
-        return self._repository.save(
-            ShortURL(normalized_code, original_url.strip())
-        )
+        return self._repository.save(ShortURL(normalized_code, original_url.strip()))
 
 
 def build_application() -> URLShortenerService:

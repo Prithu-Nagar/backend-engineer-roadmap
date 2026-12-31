@@ -28,8 +28,6 @@ class Base(DeclarativeBase):
     """Declarative base for the Expense Tracker persistence models."""
 
 
-
-
 class User(Base):
     """Minimal project-owned identity record for independent owner scoping."""
 
@@ -62,7 +60,9 @@ class Budget(Base):
     __tablename__ = "expense_budgets"
     __table_args__ = (
         UniqueConstraint(
-            "owner_id", "category", "month_start",
+            "owner_id",
+            "category",
+            "month_start",
             name="uq_expense_budget_owner_category_month",
         ),
         CheckConstraint("amount > 0", name="expense_budget_amount_check"),
@@ -187,9 +187,7 @@ def create_expense(
     return expense
 
 
-def get_expense(
-    session: Session, expense_id: int, *, owner_id: int
-) -> Expense | None:
+def get_expense(session: Session, expense_id: int, *, owner_id: int) -> Expense | None:
     """Return an expense only when it belongs to the supplied owner."""
     statement = select(Expense).where(
         Expense.id == expense_id, Expense.owner_id == owner_id
@@ -260,9 +258,7 @@ def update_expense(
     return expense
 
 
-def delete_expense(
-    session: Session, expense_id: int, *, owner_id: int
-) -> bool:
+def delete_expense(session: Session, expense_id: int, *, owner_id: int) -> bool:
     """Delete an expense only when it belongs to the supplied owner."""
     expense = get_expense(session, expense_id, owner_id=owner_id)
     if expense is None:
@@ -294,14 +290,10 @@ def create_budget(
     return budget
 
 
-def get_budget(
-    session: Session, budget_id: int, *, owner_id: int
-) -> Budget | None:
+def get_budget(session: Session, budget_id: int, *, owner_id: int) -> Budget | None:
     """Return a budget only when it belongs to the supplied owner."""
     return session.scalar(
-        select(Budget).where(
-            Budget.id == budget_id, Budget.owner_id == owner_id
-        )
+        select(Budget).where(Budget.id == budget_id, Budget.owner_id == owner_id)
     )
 
 
@@ -320,7 +312,9 @@ def list_budgets(
         statement = statement.where(Budget.month_start == month_start)
     if category is not None:
         statement = statement.where(Budget.category == category)
-    statement = statement.order_by(Budget.month_start.desc(), Budget.category, Budget.id)
+    statement = statement.order_by(
+        Budget.month_start.desc(), Budget.category, Budget.id
+    )
     return list(session.scalars(statement))
 
 

@@ -88,9 +88,7 @@ def create_short_url(
     del context
 
     for _ in range(10):
-        short_code = "".join(
-            secrets.choice(SHORT_CODE_ALPHABET) for _ in range(6)
-        )
+        short_code = "".join(secrets.choice(SHORT_CODE_ALPHABET) for _ in range(6))
 
         if short_code not in store:
             short_url = ShortURLResponse(

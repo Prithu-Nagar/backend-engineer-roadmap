@@ -24,9 +24,7 @@ class Solution:
             graph[prerequisite].append(course)
             indegree[course] += 1
 
-        queue = deque(
-            course for course in range(numCourses) if indegree[course] == 0
-        )
+        queue = deque(course for course in range(numCourses) if indegree[course] == 0)
         order = []
 
         while queue:

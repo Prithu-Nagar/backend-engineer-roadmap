@@ -11,7 +11,6 @@ LeetCode: Word Search
 """
 
 
-
 def exist(board: list[list[str]], word: str) -> bool:
     """Return True when ``word`` can be formed by adjacent board cells."""
 

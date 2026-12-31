@@ -9,7 +9,6 @@ Backtracking pattern:
 LeetCode: Letter Combinations of a Phone Number
 """
 
-
 PHONE = {
     "2": "abc",
     "3": "def",

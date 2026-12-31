@@ -38,11 +38,7 @@ def filter_tasks(
     if completed is None:
         return result
 
-    return [
-        task
-        for task in result
-        if task.get("completed") == completed
-    ]
+    return [task for task in result if task.get("completed") == completed]
 
 
 def sort_tasks(

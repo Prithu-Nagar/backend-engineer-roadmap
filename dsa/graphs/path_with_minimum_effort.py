@@ -42,9 +42,7 @@ class Solution:
                 if not (0 <= next_row < rows and 0 <= next_col < cols):
                     continue
 
-                edge_effort = abs(
-                    heights[row][col] - heights[next_row][next_col]
-                )
+                edge_effort = abs(heights[row][col] - heights[next_row][next_col])
                 new_effort = max(effort, edge_effort)
 
                 if new_effort < efforts[next_row][next_col]:

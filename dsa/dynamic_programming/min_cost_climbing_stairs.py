@@ -5,6 +5,7 @@ Topic:
 Dynamic Programming - 1D DP
 """
 
+
 class Solution:
     def minCostClimbingStairs(self, cost: list[int]) -> int:
         previous = cost[0]
@@ -17,11 +18,8 @@ class Solution:
 
         return min(previous, current)
 
+
 if __name__ == "__main__":
     solution = Solution()
     print(solution.minCostClimbingStairs([10, 15, 20]))
-    print(
-        solution.minCostClimbingStairs(
-            [1, 100, 1, 1, 1, 100, 1, 1, 100, 1]
-        )
-    )
+    print(solution.minCostClimbingStairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1]))

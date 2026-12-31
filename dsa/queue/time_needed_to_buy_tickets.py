@@ -13,13 +13,11 @@ O(1)
 
 
 class Solution:
-
     def timeRequiredToBuy(self, tickets, k):
 
         time = 0
 
         for i in range(len(tickets)):
-
             if i <= k:
                 time += min(tickets[i], tickets[k])
             else:

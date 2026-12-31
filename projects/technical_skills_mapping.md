@@ -6,13 +6,13 @@ Map skills to evidence in the repository before adding them to a resume. A topic
 
 | Skill area | Repository evidence | Resume wording guidance |
 | --- | --- | --- |
-| Python | `python/` examples, interview notes, project modules | Name language features you can explain and demonstrate. |
+| Python | `python-fundamentals/` examples, interview notes, project modules | Name language features you can explain and demonstrate. |
 | Backend APIs | `backend/`, Task Manager and URL Shortener artifacts | State the framework and endpoints actually implemented. |
-| SQL and data modeling | `sql/` query exercises and project schemas | Mention joins, CTEs, window functions, transactions, or optimization only when you can explain the examples. |
+| SQL and data modeling | `databases/` query exercises and project schemas | Mention joins, CTEs, window functions, transactions, or optimization only when you can explain the `databases/` examples. |
 | DSA | `dsa/` implementations and `leetcode/` practice | Keep problem-solving claims separate from production engineering experience. |
 | System design | `system-design/` HLD/LLD and mock interviews | Label design-only artifacts as design work, not deployed systems. |
 | Testing and quality | Project tests, pytest configuration, Ruff/pre-commit setup | State tools and test coverage only after verifying the actual run and scope. |
-| GenAI | `genai/` RAG, agents, embeddings, and tool-integration artifacts | Distinguish prototypes and learning exercises from production deployments. |
+| GenAI | `ai-engineering/` RAG, agents, embeddings, and tool-integration artifacts | Distinguish prototypes and learning exercises from production deployments. |
 
 ## Resume Preparation Checklist
 

@@ -6,7 +6,6 @@ Space Complexity: O(h)
 """
 
 
-
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val
@@ -15,11 +14,7 @@ class TreeNode:
 
 
 class Solution:
-    def isSameTree(
-        self,
-        p: TreeNode | None,
-        q: TreeNode | None
-    ) -> bool:
+    def isSameTree(self, p: TreeNode | None, q: TreeNode | None) -> bool:
 
         if p is None and q is None:
             return True
@@ -30,7 +25,4 @@ class Solution:
         if p.val != q.val:
             return False
 
-        return (
-            self.isSameTree(p.left, q.left)
-            and self.isSameTree(p.right, q.right)
-        )
+        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)

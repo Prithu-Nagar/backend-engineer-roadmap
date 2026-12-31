@@ -12,7 +12,6 @@ O(N)
 """
 
 
-
 class Solution:
     def dailyTemperatures(self, temperatures: list[int]) -> list[int]:
         result = [0] * len(temperatures)

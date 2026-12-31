@@ -70,9 +70,13 @@ class ToolRegistry:
             raise ValueError(f"Tool is not allowed: {name}")
         value = arguments.get(tool.required_argument)
         if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"Missing or empty required argument: {tool.required_argument}")
+            raise ValueError(
+                f"Missing or empty required argument: {tool.required_argument}"
+            )
         if len(value) > self.max_argument_length:
-            raise ValueError(f"Tool argument exceeds {self.max_argument_length} characters")
+            raise ValueError(
+                f"Tool argument exceeds {self.max_argument_length} characters"
+            )
         return tool.handler({tool.required_argument: value.strip()})
 
 
@@ -80,7 +84,10 @@ class RagAgent:
     """Simple routing layer that chooses retrieval or an approved tool."""
 
     def __init__(
-        self, retriever: LexicalRetriever, tools: ToolRegistry, max_query_chars: int = 2000
+        self,
+        retriever: LexicalRetriever,
+        tools: ToolRegistry,
+        max_query_chars: int = 2000,
     ) -> None:
         if max_query_chars <= 0:
             raise ValueError("max_query_chars must be positive")
@@ -104,8 +111,7 @@ class RagAgent:
             return "No relevant context was retrieved."
 
         context = "\n".join(
-            f"[{result.chunk.document_id}] {result.chunk.text}"
-            for result in results
+            f"[{result.chunk.document_id}] {result.chunk.text}" for result in results
         )
         return (
             "Retrieved context:\n"

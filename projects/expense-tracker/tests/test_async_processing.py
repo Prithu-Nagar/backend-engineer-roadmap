@@ -30,9 +30,7 @@ def session_factory():
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine)
     with factory() as session:
-        session.add_all(
-            [User(id=1, username="alice"), User(id=2, username="bob")]
-        )
+        session.add_all([User(id=1, username="alice"), User(id=2, username="bob")])
         session.flush()
         session.add_all(
             [
@@ -61,9 +59,7 @@ def session_factory():
 
 def test_worker_returns_owner_scoped_persistent_aggregation(session_factory):
     async def run_job():
-        worker = AsyncAggregationWorker(
-            create_aggregation_handler(session_factory)
-        )
+        worker = AsyncAggregationWorker(create_aggregation_handler(session_factory))
         await worker.start()
         try:
             result = await worker.submit(
@@ -83,9 +79,7 @@ def test_worker_returns_owner_scoped_persistent_aggregation(session_factory):
 
 def test_job_failure_is_returned_and_worker_continues(session_factory):
     async def run_jobs():
-        worker = AsyncAggregationWorker(
-            create_aggregation_handler(session_factory)
-        )
+        worker = AsyncAggregationWorker(create_aggregation_handler(session_factory))
         await worker.start()
         try:
             failed = await worker.submit(
@@ -110,7 +104,6 @@ def test_job_failure_is_returned_and_worker_continues(session_factory):
             await worker.stop()
 
     asyncio.run(run_jobs())
-
 
 
 def test_worker_rejects_submissions_after_clean_shutdown():

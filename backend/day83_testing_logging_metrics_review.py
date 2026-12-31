@@ -38,9 +38,11 @@ class RequestMetrics:
         return {
             "requests_total": self.requests_total,
             "errors_total": self.errors_total,
-            "average_duration_ms": round(
-                self.duration_total_ms / self.requests_total, 2
-            ) if self.requests_total else 0.0,
+            "average_duration_ms": (
+                round(self.duration_total_ms / self.requests_total, 2)
+                if self.requests_total
+                else 0.0
+            ),
             "status_counts": dict(self.status_counts),
         }
 

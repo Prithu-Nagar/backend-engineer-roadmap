@@ -50,9 +50,7 @@ def main() -> None:
         )
     url = make_url(database_url)
     connect_args = (
-        {"check_same_thread": False}
-        if url.get_backend_name() == "sqlite"
-        else {}
+        {"check_same_thread": False} if url.get_backend_name() == "sqlite" else {}
     )
     engine = create_engine(database_url, connect_args=connect_args)
     try:
@@ -65,9 +63,7 @@ def main() -> None:
                 session.flush()
 
             existing = session.scalar(
-                select(func.count())
-                .select_from(Expense)
-                .where(Expense.owner_id == 1)
+                select(func.count()).select_from(Expense).where(Expense.owner_id == 1)
             )
             if not existing:
                 create_expense(

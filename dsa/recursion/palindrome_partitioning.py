@@ -8,7 +8,6 @@ backtracking state is the next unprocessed index plus the current partition.
 """
 
 
-
 def partition(s: str) -> list[list[str]]:
     """Return all palindrome partitions of s."""
     result: list[list[str]] = []

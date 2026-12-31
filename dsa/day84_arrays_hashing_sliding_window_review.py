@@ -65,7 +65,9 @@ def run_smoke_tests() -> None:
     assert two_sum([1, 2], 7) == []
     grouped = group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"])
     assert sorted(sorted(group) for group in grouped) == [
-        ["ate", "eat", "tea"], ["bat"], ["nat", "tan"]
+        ["ate", "eat", "tea"],
+        ["bat"],
+        ["nat", "tan"],
     ]
     assert longest_unique_substring_length("abcabcbb") == 3
     assert longest_unique_substring_length("") == 0

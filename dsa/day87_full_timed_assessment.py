@@ -47,9 +47,7 @@ def level_order(root: dict | None) -> list[list[int]]:
     return result
 
 
-def can_finish_courses(
-    course_count: int, prerequisites: list[list[int]]
-) -> bool:
+def can_finish_courses(course_count: int, prerequisites: list[list[int]]) -> bool:
     graph = [[] for _ in range(course_count)]
     indegree = [0] * course_count
     for course, prerequisite in prerequisites:

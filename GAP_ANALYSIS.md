@@ -1,10 +1,10 @@
 # Gap Analysis: Blueprint vs Repository Reality
 
-**Last updated:** 2026-12-08 (consolidated current assessment)
+**Last updated:** consolidated current assessment
 **Repository:** https://github.com/Prithu-Nagar/backend-engineer-roadmap
-**Status:** Portfolio release decision = **READY WITH DOCUMENTED LIMITATIONS** (per PORTFOLIO_RELEASE.md, 2026-12-07; latest CI `b1edc4b` 18/18 green, live Redis/PostgreSQL integrations verified)
+**Status:** Portfolio release decision = **READY WITH DOCUMENTED LIMITATIONS** (per PORTFOLIO_RELEASE.md; latest CI `b1edc4b` 18/18 green, live Redis/PostgreSQL integrations verified)
 
-> This document is the **single current assessment**. Findings recorded during the Phase 2.1 sprint were either resolved on 2026-12-07 (marked **[RESOLVED]** below) or remain as documented limitations. Historical audit detail — the Day 7 "NOT READY" decision, the blocked clean-clone attempt, and per-day verification logs — is preserved in [`projects/PORTFOLIO_RELEASE.md`](projects/PORTFOLIO_RELEASE.md) and is no longer treated as open work.
+> This document is the **single current assessment**. Findings recorded during the Phase 2.1 sprint were either resolved (marked **[RESOLVED]** below) or remain as documented limitations. Historical audit detail — the Day 7 "NOT READY" decision, the blocked clean-clone attempt, and per-day verification logs — is preserved in [`projects/PORTFOLIO_RELEASE.md`](projects/PORTFOLIO_RELEASE.md) and is no longer treated as open work.
 
 ---
 
@@ -12,9 +12,9 @@
 
 All three blueprints are complete in both code and verified acceptance:
 
-- **Clean-clone acceptance, all 8 projects — [RESOLVED].** Proven by hosted GitHub Actions on the *current* `main` workflow: CI #106 (run [47833069318](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47833069318), commit `b1edc4b`, 2026-12-07) completed **18/18 jobs** — the 16-job test matrix (8 projects × Python 3.12/3.14), "Lint and dependency security" (Ruff + pip-audit), and "Validate Compose and build project images". The earlier CI #99 (run [47775745934](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47775745934), commit `fcc2339`) is likewise 18/18 green. Both runs were re-verified against the public GitHub Actions API on 2026-12-08.
-- **Live external integrations — [RESOLVED].** Verified on 2026-12-07 against local Docker (Redis 7.4.12, PostgreSQL 16.15, psycopg 3.2.10): Rate Limiter Redis Lua script (burst, refill, 20-thread atomic concurrency, cross-process key visibility), URL Shortener `REDIS_URL`-driven Django `RedisCache`, Expense Tracker Alembic head `58b80c4a2068` + API over live PostgreSQL, Task Manager migration chain + register/login/CRUD over live PostgreSQL. RAG offline path verified; live OpenAI remains an intentional opt-in.
-- **Local test counts (Python 3.14, repo venv, 2026-12-08):** Task Manager 87, URL Shortener 23, Expense Tracker 27, RAG/Agent 33, Rate Limiter 29, Notification 17, Chat 9, News Feed 11 — **236 passed** total.
+- **Clean-clone acceptance, all 8 projects — [RESOLVED].** Proven by hosted GitHub Actions on the *current* `main` workflow: CI #106 (run [47833069318](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47833069318), commit `b1edc4b`) completed **18/18 jobs** — the 16-job test matrix (8 projects × Python 3.12/3.14), "Lint and dependency security" (Ruff + pip-audit), and "Validate Compose and build project images". The earlier CI #99 (run [47775745934](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47775745934), commit `fcc2339`) is likewise 18/18 green. Both runs were re-verified against the public GitHub Actions API.
+- **Live external integrations — [RESOLVED].** Verified against local Docker (Redis 7.4.12, PostgreSQL 16.15, psycopg 3.2.10): Rate Limiter Redis Lua script (burst, refill, 20-thread atomic concurrency, cross-process key visibility), URL Shortener `REDIS_URL`-driven Django `RedisCache`, Expense Tracker Alembic head `58b80c4a2068` + API over live PostgreSQL, Task Manager migration chain + register/login/CRUD over live PostgreSQL. RAG offline path verified; live OpenAI remains an intentional opt-in.
+- **Local test counts (Python 3.14, repo venv):** Task Manager 87, URL Shortener 23, Expense Tracker 27, RAG/Agent 33, Rate Limiter 29, Notification 17, Chat 9, News Feed 11 — **236 passed** total.
 - **Repository hygiene — [RESOLVED].** Generated artifacts (`.pyc`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, `.coverage`, `coverage*.xml`, local SQLite databases) are present only as untracked working-tree files and are all covered by `.gitignore`; none is Git-tracked. The root `instance/` directory is empty and tracked as nothing.
 - **Remaining items are documented limitations, not blockers** — see [Remaining Documented Limitations](#remaining-documented-limitations).
 
@@ -28,11 +28,11 @@ All three blueprints are complete in both code and verified acceptance:
 |-------|---------------|---------------------|-----|
 | DSA | 1-90 | `dsa/` directory with all topics ✅ | Content depth not verified |
 | LeetCode | 1-90 | `leetcode/` directory ✅ | Solutions not validated |
-| Python | 1-90 | `python/` directory ✅ | Content depth not verified |
+| Python | 1-90 | `python-fundamentals/` directory ✅ | Content depth not verified |
 | Backend | 1-90 | `backend/` directory ✅ | Content depth not verified |
-| SQL | 1-90 | `sql/` directory ✅ | Content depth not verified |
+| SQL | 1-90 | `databases/` directory ✅ | Content depth not verified |
 | System Design | 1-90 | `system-design/` directory ✅ | Content depth not verified |
-| GenAI | 1-90 | `genai/` directory ✅ | Content depth not verified |
+| GenAI | 1-90 | `ai-engineering/` directory ✅ | Content depth not verified |
 
 **Root README.md** tracks all 90 days with ✅ checkmarks. Phase 1 structure audit passed (PORTFOLIO_RELEASE.md). Content *quality* of learning artifacts was intentionally not deeply audited — only presence/navigation. This is a known scope boundary, not an open defect.
 
@@ -40,7 +40,7 @@ All three blueprints are complete in both code and verified acceptance:
 
 ## Phase 2: 30-Day Backend Projects Blueprint — Current Status
 
-All eight project MVPs are implemented, tested, and clean-clone-verified on hosted CI. Per-project counts below are local (Python 3.14, repo venv, re-confirmed 2026-12-08); the CI matrix re-runs the same suites from a clean install on Python 3.12 and 3.14.
+All eight project MVPs are implemented, tested, and clean-clone-verified on hosted CI. Per-project counts below are local (Python 3.14, repo venv, re-confirmed); the CI matrix re-runs the same suites from a clean install on Python 3.12 and 3.14.
 
 | Criteria | Task Manager | URL Shortener | Expense Tracker | RAG/Agent | Rate Limiter | Notification | Chat App | News Feed |
 |----------|--------------|---------------|-----------------|-----------|--------------|--------------|----------|-----------|
@@ -86,15 +86,15 @@ The original Phase 2 blueprint listed category and budget management among the E
 | Arch/trade-offs/limits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | No hidden deps | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-¹ *Clean-environment start/demo is evidenced by the CI fresh-install test runs plus the 2026-12-07 live-integration batch (Redis/PostgreSQL/SQLite exercises recorded in PORTFOLIO_RELEASE.md). Not every project's manual README walkthrough was re-reproduced in a fully clean local sandbox on 2026-12-08 — see limitation 5 below.*
+¹ *Clean-environment start/demo is evidenced by the CI fresh-install test runs plus the live-integration batch (Redis/PostgreSQL/SQLite exercises recorded in PORTFOLIO_RELEASE.md). Not every project's manual README walkthrough was re-reproduced in a fully clean local sandbox — see limitation 5 below.*
 
 ### Per-project open checklist items
 
-- **Task Manager** — PostgreSQL path tested ✅ (2026-12-07 live); Gunicorn/Docker production command ✅ (CI image build); health endpoints ✅ (covered by tests/CI).
-- **URL Shortener** — Django/DRF canonical path ✅; PostgreSQL ✅; Redis cache ✅ (2026-12-07 live round-trip).
+- **Task Manager** — PostgreSQL path tested ✅ (live); Gunicorn/Docker production command ✅ (CI image build); health endpoints ✅ (covered by tests/CI).
+- **URL Shortener** — Django/DRF canonical path ✅; PostgreSQL ✅; Redis cache ✅ (live round-trip).
 - **Expense Tracker** — Alembic versioned migrations ✅ (head `58b80c4a2068`, live PostgreSQL verified); public API scope intentionally limited (see deviation note).
 - **RAG / Agent** — offline path ✅; live OpenAI remains opt-in (documented, not a blocker).
-- **Rate Limiter** — full 29-test suite ✅ (including Flask middleware); live Redis integration ✅ (2026-12-07).
+- **Rate Limiter** — full 29-test suite ✅ (including Flask middleware); live Redis integration ✅.
 - **Notification System** — full 17-test suite ✅; in-memory-only design documented as intentional.
 - **Chat Application** — 9/9 tests ✅ in dependency-complete environment (repo venv / CI); single-process limitation documented as intentional.
 - **News Feed** — 11/11 tests ✅.
@@ -107,10 +107,10 @@ The original Phase 2 blueprint listed category and budget management among the E
 |------|--------|---------|
 | **Clean clone + full walkthrough** | ✅ Resolved | Hosted CI runs the current workflow on fresh runners; live batch exercised real Redis/PostgreSQL |
 | **Full pytest suite (all 8 projects)** | ✅ 236 passed locally; 18/18 in CI | Python 3.14 local / 3.12+3.14 in CI |
-| **Ruff lint** | ✅ Passed in CI (`b1edc4b`) | Not re-run locally on 2026-12-08; CI evidence is current |
+| **Ruff lint** | ✅ Passed in CI (`b1edc4b`) | Not re-run locally; CI evidence is current |
 | **pip-audit** | ✅ Passed in CI (`b1edc4b`) | Not re-run locally; CI evidence is current |
-| **Docker/Compose validation** | ✅ Passed in CI (`b1edc4b`); skipped locally | Docker daemon unavailable in the 2026-12-08 local environment |
-| **CI workflow (current main)** | ✅ Verified | CI #106 `b1edc4b` 18/18; CI #99 `fcc2339` 18/18 (API-verified 2026-12-08) |
+| **Docker/Compose validation** | ✅ Passed in CI (`b1edc4b`); skipped locally | Docker daemon unavailable in the local environment |
+| **CI workflow (current main)** | ✅ Verified | CI #106 `b1edc4b` 18/18; CI #99 `fcc2339` 18/18 (API-verified) |
 | **Generated artifacts** | ✅ Not Git-tracked | `.gitignore` covers bytecode, caches, coverage, local SQLite; tracked-artifact audit returned zero matches |
 | **Root `migrations/` directory** | ✅ Preserved (referenced) | Default fallback location in `backend/app.py` (`MIGRATIONS_DIRECTORY`); carries Expense Tracker Alembic versions `0002`/`0003`. Not orphaned — do not delete |
 | **Markdown link/fence validation** | ✅ Passed | 60+ relative links resolve, fenced blocks balanced |
@@ -127,8 +127,8 @@ The original Phase 2 blueprint listed category and budget management among the E
 ### Batch 4: Repository Hygiene — ✅ Resolved (.gitignore complete; generated artifacts untracked; ZIP-deliverable exclusions recorded in PORTFOLIO_RELEASE.md)
 ### Batch 5: Docker/Compose Coverage — ✅ Resolved (all 8 projects have Dockerfiles; 7 project Compose files + root compose)
 ### Batch 6: Database Migration Hardening — ✅ Resolved where applicable (Task Manager Alembic, URL Shortener Django migrations, Expense Tracker Alembic; Chat/News Feed use SQLite auto-create, documented as acceptable)
-### Batch 7: External Integration Verification — ✅ Verified 2026-12-07 (evidence retained below)
-### Batch 8: Documentation & Portfolio Polish — ✅ Done 2026-12-07 (8.2 coverage badges intentionally skipped; tagged `v1.0-portfolio`)
+### Batch 7: External Integration Verification — ✅ Verified (evidence retained below)
+### Batch 8: Documentation & Portfolio Polish — ✅ Done (8.2 coverage badges intentionally skipped)
 
 **Batch 7 evidence (local Docker: Redis 7.4.12, PostgreSQL 16.15, venv psycopg 3.2.10):**
 - 7.1 `RedisTokenBucketRateLimiter` against live Redis: 5-req burst → 3 allowed/2 rejected; 1.4s refill → allowed; 20-thread concurrency with capacity 4 → exactly 4 allowed (atomic Lua); state confirmed as Redis hash (`tokens`/`updated_at`).
@@ -149,7 +149,7 @@ These are honest, intentional scope boundaries of the portfolio. None is a relea
 2. **Notification System uses in-memory infrastructure** (queue, provider state, delivery log). It is a design-intent MVP, not a durable-broker system.
 3. **Chat Application is single-process by design** (one socket registry; the documented limitation). Not horizontally scalable as implemented.
 4. **Expense Tracker public API scope is deliberately restricted** to expense CRUD + reporting; category/budget management exists only as internal persistence helpers (documented scope deviation from the original blueprint).
-5. **Not every manual per-project README walkthrough was independently re-reproduced in the 2026-12-08 local sandbox** (no Docker daemon; several global-environment dependency gaps). The clean-install acceptance itself is proven by hosted CI #106; the live-service exercises are from the 2026-12-07 batch.
+5. **Not every manual per-project README walkthrough was independently re-reproduced in the local sandbox** (no Docker daemon; several global-environment dependency gaps). The clean-install acceptance itself is proven by hosted CI #106; the live-service exercises are from the live-service batch.
 
 The repository must be read as **portfolio-ready MVPs with documented limitations**, not as production-ready systems.
 

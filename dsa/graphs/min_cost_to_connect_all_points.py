@@ -11,7 +11,6 @@ Space Complexity:
 O(N^2)
 """
 
-
 from dsa.graphs.kruskal_mst import DisjointSet
 
 

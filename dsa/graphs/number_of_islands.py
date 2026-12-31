@@ -12,6 +12,7 @@ Space Complexity:
 O(m * n)
 """
 
+
 class Solution:
     def numIslands(self, grid: list[list[str]]) -> int:
         if not grid or not grid[0]:

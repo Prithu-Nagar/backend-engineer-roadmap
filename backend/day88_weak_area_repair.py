@@ -15,7 +15,9 @@ class ApiError:
     status_code: int
 
 
-def validate_pagination(page: int, page_size: int, maximum: int = 100) -> tuple[int, int]:
+def validate_pagination(
+    page: int, page_size: int, maximum: int = 100
+) -> tuple[int, int]:
     if page < 1 or page_size < 1 or maximum < 1:
         raise ValueError("pagination values must be positive")
     return page, min(page_size, maximum)

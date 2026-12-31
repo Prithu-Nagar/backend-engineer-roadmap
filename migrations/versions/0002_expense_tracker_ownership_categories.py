@@ -31,16 +31,12 @@ def upgrade():
             ondelete="CASCADE",
             name="fk_expense_categories_owner_id_users",
         ),
-        sa.UniqueConstraint(
-            "owner_id", "name", name="uq_expense_category_owner_name"
-        ),
+        sa.UniqueConstraint("owner_id", "name", name="uq_expense_category_owner_name"),
         sa.CheckConstraint(
             "length(trim(name)) > 0", name="expense_category_name_check"
         ),
     )
-    op.create_index(
-        "idx_expense_categories_owner", "expense_categories", ["owner_id"]
-    )
+    op.create_index("idx_expense_categories_owner", "expense_categories", ["owner_id"])
 
     if "expenses" not in existing_tables:
         op.create_table(
@@ -75,9 +71,7 @@ def upgrade():
             ),
         )
     else:
-        count = bind.execute(
-            sa.text("SELECT COUNT(*) FROM expenses")
-        ).scalar_one()
+        count = bind.execute(sa.text("SELECT COUNT(*) FROM expenses")).scalar_one()
         if count:
             raise RuntimeError(
                 "Existing expenses need an explicit owner_id backfill before "
@@ -86,9 +80,7 @@ def upgrade():
             )
 
         with op.batch_alter_table("expenses") as batch_op:
-            batch_op.add_column(
-                sa.Column("owner_id", sa.Integer(), nullable=True)
-            )
+            batch_op.add_column(sa.Column("owner_id", sa.Integer(), nullable=True))
             batch_op.create_foreign_key(
                 "fk_expenses_owner_id_users",
                 "users",
@@ -117,21 +109,15 @@ def upgrade():
         "expenses",
         ["owner_id", "category", "expense_date"],
     )
-    op.create_index(
-        "idx_expenses_owner_date", "expenses", ["owner_id", "expense_date"]
-    )
+    op.create_index("idx_expenses_owner_date", "expenses", ["owner_id", "expense_date"])
 
 
 def downgrade():
     op.drop_index("idx_expenses_owner_date", table_name="expenses")
-    op.drop_index(
-        "idx_expenses_owner_category_date", table_name="expenses"
-    )
+    op.drop_index("idx_expenses_owner_category_date", table_name="expenses")
     op.drop_index("idx_expenses_owner_id", table_name="expenses")
     with op.batch_alter_table("expenses") as batch_op:
         batch_op.drop_constraint("fk_expenses_owner_id_users", type_="foreignkey")
         batch_op.drop_column("owner_id")
-    op.drop_index(
-        "idx_expense_categories_owner", table_name="expense_categories"
-    )
+    op.drop_index("idx_expense_categories_owner", table_name="expense_categories")
     op.drop_table("expense_categories")

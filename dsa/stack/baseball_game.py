@@ -10,7 +10,6 @@ class Solution:
         stack = []
 
         for operation in operations:
-
             if operation == "+":
                 stack.append(stack[-1] + stack[-2])
 
@@ -27,7 +26,6 @@ class Solution:
 
 
 if __name__ == "__main__":
-
     solution = Solution()
 
     operations = ["5", "2", "C", "D", "+"]

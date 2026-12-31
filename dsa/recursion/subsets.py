@@ -15,7 +15,6 @@ This creates a recursion tree with 2^n possible subsets.
 """
 
 
-
 def subsets(nums: list[int]) -> list[list[int]]:
     """Return all possible subsets of nums."""
     result: list[list[int]] = []

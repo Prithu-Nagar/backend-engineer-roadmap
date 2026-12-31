@@ -6,7 +6,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies: ClassVar[list] = [
         ("url_shortener", "0003_original_url_max_length"),
     ]

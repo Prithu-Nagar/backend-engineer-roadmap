@@ -94,13 +94,12 @@ def test_category_crud_and_owner_isolation(session):
     assert [item.name for item in list_categories(session, owner_id=1)] == ["Food"]
     assert list_categories(session, owner_id=2) == []
 
-    assert update_category(
-        session, category.id, owner_id=2, name="Travel"
-    ) is None
+    assert update_category(session, category.id, owner_id=2, name="Travel") is None
     assert category.name == "Food"
-    assert update_category(
-        session, category.id, owner_id=1, name="Dining"
-    ).name == "Dining"
+    assert (
+        update_category(session, category.id, owner_id=1, name="Dining").name
+        == "Dining"
+    )
 
     assert delete_category(session, category.id, owner_id=2) is False
     assert delete_category(session, category.id, owner_id=1) is True
@@ -123,7 +122,6 @@ def test_crud_helpers_leave_commit_and_rollback_to_caller(session):
     session.rollback()
 
     assert get_expense(session, expense_id, owner_id=1) is None
-
 
 
 def test_failed_multi_step_transaction_rolls_back_all_writes(session):

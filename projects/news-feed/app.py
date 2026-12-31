@@ -1,4 +1,5 @@
 """Authenticated social news-feed MVP backed by SQLite."""
+
 from __future__ import annotations
 
 import base64
@@ -59,17 +60,23 @@ def _hash_password(password: str, salt: bytes | None = None) -> tuple[bytes, byt
 
 
 def _make_token(user_id: int, secret: str) -> str:
-    payload = _b64(json.dumps(
-        {"sub": user_id, "exp": int(time.time()) + 3600}, separators=(",", ":")
-    ).encode())
-    signature = _b64(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
+    payload = _b64(
+        json.dumps(
+            {"sub": user_id, "exp": int(time.time()) + 3600}, separators=(",", ":")
+        ).encode()
+    )
+    signature = _b64(
+        hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest()
+    )
     return f"{payload}.{signature}"
 
 
 def _read_token(token: str, secret: str) -> int | None:
     try:
         payload, signature = token.split(".", 1)
-        expected = _b64(hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest())
+        expected = _b64(
+            hmac.new(secret.encode(), payload.encode(), hashlib.sha256).digest()
+        )
         if not hmac.compare_digest(signature, expected):
             return None
         claims = json.loads(_unb64(payload))
@@ -112,8 +119,12 @@ def _decode_feed_cursor(cursor: str) -> tuple[int, int] | None:
 def create_app(config: dict[str, Any] | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_mapping(
-        DATABASE=os.environ.get("NEWS_FEED_DATABASE", str(Path(__file__).with_name("news_feed.sqlite3"))),
-        SECRET_KEY=os.environ.get("NEWS_FEED_SECRET_KEY", "local-news-feed-secret-change-before-deployment"),
+        DATABASE=os.environ.get(
+            "NEWS_FEED_DATABASE", str(Path(__file__).with_name("news_feed.sqlite3"))
+        ),
+        SECRET_KEY=os.environ.get(
+            "NEWS_FEED_SECRET_KEY", "local-news-feed-secret-change-before-deployment"
+        ),
         MAX_POST_LENGTH=2000,
         MAX_BIO_LENGTH=280,
         MAX_PAGE_SIZE=100,
@@ -160,7 +171,8 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
             scheme, _, token = request.headers.get("Authorization", "").partition(" ")
             user_id = (
                 _read_token(token, app.config["SECRET_KEY"])
-                if scheme.lower() == "bearer" else None
+                if scheme.lower() == "bearer"
+                else None
             )
             if user_id is None:
                 return jsonify(error="unauthorized"), 401
@@ -172,6 +184,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
                 return jsonify(error="unauthorized"), 401
             g.user = user
             return function(*args, **kwargs)
+
         return wrapped
 
     @app.post("/auth/register")
@@ -200,7 +213,11 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     @app.post("/auth/login")
     def login():
         data = request.get_json(silent=True)
-        if not isinstance(data, dict) or not isinstance(data.get("username"), str) or not isinstance(data.get("password"), str):
+        if (
+            not isinstance(data, dict)
+            or not isinstance(data.get("username"), str)
+            or not isinstance(data.get("password"), str)
+        ):
             return jsonify(error="invalid_credentials"), 400
         with database() as connection:
             user = connection.execute(
@@ -213,10 +230,13 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         _, candidate = _hash_password(data["password"], user["password_salt"])
         if not hmac.compare_digest(candidate, user["password_hash"]):
             return jsonify(error="invalid_credentials"), 401
-        return jsonify(
-            access_token=_make_token(user["id"], app.config["SECRET_KEY"]),
-            token_type="Bearer",
-        ), 200
+        return (
+            jsonify(
+                access_token=_make_token(user["id"], app.config["SECRET_KEY"]),
+                token_type="Bearer",
+            ),
+            200,
+        )
 
     @app.get("/users")
     @authenticated
@@ -244,14 +264,22 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
                     (SELECT COUNT(*) FROM follows WHERE follower_id = ?) AS following_count""",
                 (user_id, user_id),
             ).fetchone()
-            is_following = connection.execute(
-                "SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?",
-                (g.user["id"], user_id),
-            ).fetchone() is not None
-        return jsonify(
-            **dict(row), followers_count=counts["followers_count"],
-            following_count=counts["following_count"], is_following=is_following,
-        ), 200
+            is_following = (
+                connection.execute(
+                    "SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?",
+                    (g.user["id"], user_id),
+                ).fetchone()
+                is not None
+            )
+        return (
+            jsonify(
+                **dict(row),
+                followers_count=counts["followers_count"],
+                following_count=counts["following_count"],
+                is_following=is_following,
+            ),
+            200,
+        )
 
     @app.patch("/users/me")
     @authenticated
@@ -261,8 +289,13 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         if not isinstance(bio, str) or len(bio.strip()) > app.config["MAX_BIO_LENGTH"]:
             return jsonify(error="invalid_bio"), 400
         with transaction() as connection:
-            connection.execute("UPDATE users SET bio = ? WHERE id = ?", (bio.strip(), g.user["id"]))
-        return jsonify(id=g.user["id"], username=g.user["username"], bio=bio.strip()), 200
+            connection.execute(
+                "UPDATE users SET bio = ? WHERE id = ?", (bio.strip(), g.user["id"])
+            )
+        return (
+            jsonify(id=g.user["id"], username=g.user["username"], bio=bio.strip()),
+            200,
+        )
 
     @app.post("/users/<int:user_id>/follow")
     @authenticated
@@ -270,14 +303,22 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         if user_id == g.user["id"]:
             return jsonify(error="cannot_follow_self"), 400
         with transaction() as connection:
-            if connection.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM users WHERE id = ?", (user_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="user_not_found"), 404
             connection.execute(
                 """INSERT OR IGNORE INTO follows(follower_id, followed_id, created_at)
                    VALUES (?, ?, ?)""",
                 (g.user["id"], user_id, int(time.time())),
             )
-        return jsonify(follower_id=g.user["id"], followed_id=user_id, following=True), 200
+        return (
+            jsonify(follower_id=g.user["id"], followed_id=user_id, following=True),
+            200,
+        )
 
     @app.delete("/users/<int:user_id>/follow")
     @authenticated
@@ -285,23 +326,37 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         if user_id == g.user["id"]:
             return jsonify(error="cannot_follow_self"), 400
         with transaction() as connection:
-            if connection.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM users WHERE id = ?", (user_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="user_not_found"), 404
             connection.execute(
                 "DELETE FROM follows WHERE follower_id = ? AND followed_id = ?",
                 (g.user["id"], user_id),
             )
-        return jsonify(follower_id=g.user["id"], followed_id=user_id, following=False), 200
+        return (
+            jsonify(follower_id=g.user["id"], followed_id=user_id, following=False),
+            200,
+        )
 
     @app.get("/users/<int:user_id>/followers")
     @authenticated
     def list_followers(user_id: int):
         with database() as connection:
-            if connection.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM users WHERE id = ?", (user_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="user_not_found"), 404
             rows = connection.execute(
                 """SELECT u.id, u.username FROM follows f JOIN users u ON u.id = f.follower_id
-                   WHERE f.followed_id = ? ORDER BY u.id""", (user_id,)
+                   WHERE f.followed_id = ? ORDER BY u.id""",
+                (user_id,),
             ).fetchall()
         return jsonify(users=[dict(row) for row in rows]), 200
 
@@ -309,11 +364,17 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     @authenticated
     def list_following(user_id: int):
         with database() as connection:
-            if connection.execute("SELECT 1 FROM users WHERE id = ?", (user_id,)).fetchone() is None:
+            if (
+                connection.execute(
+                    "SELECT 1 FROM users WHERE id = ?", (user_id,)
+                ).fetchone()
+                is None
+            ):
                 return jsonify(error="user_not_found"), 404
             rows = connection.execute(
                 """SELECT u.id, u.username FROM follows f JOIN users u ON u.id = f.followed_id
-                   WHERE f.follower_id = ? ORDER BY u.id""", (user_id,)
+                   WHERE f.follower_id = ? ORDER BY u.id""",
+                (user_id,),
             ).fetchall()
         return jsonify(users=[dict(row) for row in rows]), 200
 
@@ -322,7 +383,11 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     def create_post():
         data = request.get_json(silent=True)
         body = data.get("body") if isinstance(data, dict) else None
-        if not isinstance(body, str) or not body.strip() or len(body.strip()) > app.config["MAX_POST_LENGTH"]:
+        if (
+            not isinstance(body, str)
+            or not body.strip()
+            or len(body.strip()) > app.config["MAX_POST_LENGTH"]
+        ):
             return jsonify(error="invalid_post"), 400
         with transaction() as connection:
             cursor = connection.execute(
@@ -396,13 +461,17 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         page = rows[:limit]
         next_cursor = (
             _encode_feed_cursor(page[-1]["created_at"], page[-1]["id"])
-            if has_more and page else None
+            if has_more and page
+            else None
         )
-        return jsonify(
-            posts=[dict(row) for row in page],
-            next_cursor=next_cursor,
-            has_more=has_more,
-        ), 200
+        return (
+            jsonify(
+                posts=[dict(row) for row in page],
+                next_cursor=next_cursor,
+                has_more=has_more,
+            ),
+            200,
+        )
 
     @app.get("/health")
     def health():

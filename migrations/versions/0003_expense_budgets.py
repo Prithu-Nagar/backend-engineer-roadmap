@@ -50,9 +50,7 @@ def upgrade():
         sa.CheckConstraint(
             "length(trim(category)) > 0", name="expense_budget_category_check"
         ),
-        sa.CheckConstraint(
-            month_start_check, name="expense_budget_month_start_check"
-        ),
+        sa.CheckConstraint(month_start_check, name="expense_budget_month_start_check"),
     )
     op.create_index(
         "idx_expense_budgets_owner_month",
@@ -62,7 +60,5 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_index(
-        "idx_expense_budgets_owner_month", table_name="expense_budgets"
-    )
+    op.drop_index("idx_expense_budgets_owner_month", table_name="expense_budgets")
     op.drop_table("expense_budgets")

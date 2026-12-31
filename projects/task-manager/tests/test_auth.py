@@ -50,9 +50,7 @@ jwt_authentication = load_module(
 def test_user_has_expected_permissions(user_data):
     """Regular users have task permissions."""
 
-    permissions = authorization.get_permissions(
-        user_data["role"]
-    )
+    permissions = authorization.get_permissions(user_data["role"])
 
     assert "create_task" in permissions
     assert "read_task" in permissions
@@ -63,19 +61,25 @@ def test_user_has_expected_permissions(user_data):
 def test_user_cannot_manage_users(user_data):
     """Regular users cannot manage users."""
 
-    assert authorization.has_permission(
-        user_data["role"],
-        "manage_users",
-    ) is False
+    assert (
+        authorization.has_permission(
+            user_data["role"],
+            "manage_users",
+        )
+        is False
+    )
 
 
 def test_admin_can_manage_users(admin_data):
     """Administrators can manage users."""
 
-    assert authorization.has_permission(
-        admin_data["role"],
-        "manage_users",
-    ) is True
+    assert (
+        authorization.has_permission(
+            admin_data["role"],
+            "manage_users",
+        )
+        is True
+    )
 
 
 def test_manage_users_requires_admin(user_data):
@@ -131,9 +135,7 @@ def test_missing_role_returns_forbidden():
 def test_create_access_token(user_data):
     """JWT access tokens can be created."""
 
-    token = jwt_authentication.create_access_token(
-        user_data["user_id"]
-    )
+    token = jwt_authentication.create_access_token(user_data["user_id"])
 
     assert token is not None
     assert isinstance(token, str)
@@ -143,9 +145,7 @@ def test_create_access_token(user_data):
 def test_decode_access_token(user_data):
     """A valid JWT can be decoded."""
 
-    token = jwt_authentication.create_access_token(
-        user_data["user_id"]
-    )
+    token = jwt_authentication.create_access_token(user_data["user_id"])
 
     payload = jwt_authentication.decode_access_token(token)
 
@@ -158,6 +158,4 @@ def test_invalid_token_is_rejected():
     """An invalid JWT should fail validation."""
 
     with pytest.raises(jwt_authentication.jwt.InvalidTokenError):
-        jwt_authentication.decode_access_token(
-            "invalid.token.value"
-        )
+        jwt_authentication.decode_access_token("invalid.token.value")

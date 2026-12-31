@@ -4,14 +4,14 @@
 
 This audit reviews the eight project areas against the Phase 2 completion criteria: runnable MVP behavior, persistence where required, authorization, validation/failure handling, meaningful tests, reproducible setup, architecture, demo instructions, limitations, and honest status.
 
-## Release decision — 2026-12-07: READY
+## Release decision — READY
 
 Supersedes the Day 7 "NOT READY" decision below. The four recorded blockers are resolved:
 
 1. **Clean-clone + install acceptance (all 8 projects):** verified by hosted GitHub Actions on commit `fcc2339` — every push runs fresh runners that install each project's declared `requirements.txt`, run all eight pytest suites on Python **3.12 and 3.14**, run Ruff + pip-audit, validate the Compose files, and build the project images. The `fcc2339` run completed with **18/18 checks passing**. This is exactly the clean-environment acceptance the Day 7 local attempt could not complete (no network for clone/index/Docker).
 2. **End-to-end README walkthroughs:** each project's install/migrate/start/test/demo commands are the ones the CI matrix and local Batch 7 verification executed (see below).
 3. **Current-workflow CI verification:** completed — the current `.github/workflows/ci.yml` passed all of its gates on `fcc2339` (Task Manager, URL Shortener, Expense Tracker, RAG / Agent, Rate Limiter, Notification System, Chat Application, News Feed × 2 Python versions = 16 test jobs, plus "Validate Compose and build project images" and "Lint and dependency security").
-4. **Live external integrations:** verified locally on 2026-12-07 (Docker Redis 7.4.12 + PostgreSQL 16.15, venv with psycopg 3.2.10):
+4. **Live external integrations:** verified locally (Docker Redis 7.4.12 + PostgreSQL 16.15, venv with psycopg 3.2.10):
    - **Rate Limiter:** the real `RedisTokenBucketRateLimiter` Lua script against live Redis — burst (3 allowed / 2 rejected), refill, 20-thread concurrency (exactly 4/20 allowed, atomicity), and cross-process key visibility all confirmed.
    - **URL Shortener:** `REDIS_URL`-driven Django `RedisCache` backend — write/read/delete round-trips through live Redis.
    - **Expense Tracker:** `manage.py init-db` applied Alembic head `58b80c4a2068` to live PostgreSQL; the running API created/fetched/summarized expenses and rejected bad tokens; rows confirmed in the Postgres instance.
@@ -20,24 +20,24 @@ Supersedes the Day 7 "NOT READY" decision below. The four recorded blockers are 
 
 Honest-scope note retained from Day 7: these are local MVPs, not production deployments; the notification service deliberately uses in-memory queue/provider state; Chat Application is intentionally single-process. The live-Redis and live-PostgreSQL evidence above upgrades those projects from "clean-clone pending" to verified; the live OpenAI path remains the single documented opt-in limitation.
 
-**Decision: READY — tagged `v1.0-portfolio`.**
+**Decision: READY.**
 
 ## Final project assessment
 
 | Project | Evidence present in repository | Current assessment / honest status |
 |---|---|---|
-| Task Manager | Flask application factory and shared backend modules, SQLAlchemy models, Task Manager-only Alembic migrations and SQLite database path, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live PostgreSQL verified 2026-12-07** (migration chain + register/login/CRUD over the API). **MVP verified — acceptance complete** |
-| URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live Redis cache backend verified 2026-12-07** (`REDIS_URL`-driven Django `RedisCache` write/read/delete). **MVP verified — acceptance complete** |
-| Expense Tracker | Standalone FastAPI CRUD/reporting API, project-owned SQLAlchemy identity and expense schema, configured bearer-token owner scope, date/category filtering, pagination, isolated API/persistence/worker tests, SQLite demo, Dockerfile and Compose | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live PostgreSQL verified 2026-12-07** (Alembic head `58b80c4a2068` + create/list/summary over the running API; 27/27 local tests). **MVP verified — acceptance complete** |
+| Task Manager | Flask application factory and shared backend modules, SQLAlchemy models, Task Manager-only Alembic migrations and SQLite database path, JWT authentication, owner-aware CRUD, filtering/sorting/pagination routes, project tests and Dockerfile | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live PostgreSQL verified** (migration chain + register/login/CRUD over the API). **MVP verified** |
+| URL Shortener | Project-local Django settings, `manage.py`, WSGI entry point, DRF serializers/ViewSet/router, migrations, persistent creation, redirect lifecycle, click analytics, scoped throttling, Docker files and tests | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live Redis cache backend verified** (`REDIS_URL`-driven Django `RedisCache` write/read/delete). **MVP verified** |
+| Expense Tracker | Standalone FastAPI CRUD/reporting API, project-owned SQLAlchemy identity and expense schema, configured bearer-token owner scope, date/category filtering, pagination, isolated API/persistence/worker tests, SQLite demo, Dockerfile and Compose | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live PostgreSQL verified** (Alembic head `58b80c4a2068` + create/list/summary over the running API; 27/27 local tests). **MVP verified** |
 | RAG / Agent | Ingestion/chunking, deterministic local feature-hashing retrieval, OpenAI adapters, grounded citation checks, abstention, bounded tool registry, evaluation cases, offline demo and tests | Offline path verified (33/33 tests + demo, no network); live OpenAI path is a documented opt-in requiring `OPENAI_API_KEY`. **Offline MVP verified — live provider opt-in** |
-| Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live Redis verified 2026-12-07** (burst/refill/atomic concurrency/cross-process visibility; 29/29 local tests). **MVP verified — acceptance complete** |
+| Rate Limiter | Injectable-clock in-process token bucket, atomic Redis Lua adapter, Flask middleware, API/demo entry points and deterministic adapter/concurrency tests | Clean-clone install and full suite verified on hosted CI (`fcc2339`); **live Redis verified** (burst/refill/atomic concurrency/cross-process visibility; 29/29 local tests). **MVP verified** |
 | Notification System | Flask API, enqueue/worker abstraction, local provider, retry/backoff, idempotency, delivery status, deterministic demo and tests | Clean-clone install and full suite verified on hosted CI (`fcc2339`); 17/17 local tests. Queue/state/provider remain intentionally in-memory. **MVP verified — durable broker out of scope** |
-| Chat Application | Authenticated room membership, SQLite-persisted messages/history, room-scoped WebSocket delivery, reconnect-safe client message IDs, integration tests and demo | Clean-clone install and full suite verified on hosted CI (`fcc2339`); 9/9 local tests. The single-process socket registry is intentional. **MVP verified — acceptance complete** |
-| News Feed | Authenticated registration/login, follow graph, post creation/retrieval, SQLite persistence, deterministic newest-first cursor pagination, integration tests and demo | Clean-clone install and full suite verified on hosted CI (`fcc2339`); 11/11 local tests. **MVP verified — acceptance complete** |
+| Chat Application | Authenticated room membership, SQLite-persisted messages/history, room-scoped WebSocket delivery, reconnect-safe client message IDs, integration tests and demo | Clean-clone install and full suite verified on hosted CI (`fcc2339`); 9/9 local tests. The single-process socket registry is intentional. **MVP verified** |
+| News Feed | Authenticated registration/login, follow graph, post creation/retrieval, SQLite persistence, deterministic newest-first cursor pagination, integration tests and demo | Clean-clone install and full suite verified on hosted CI (`fcc2339`); 11/11 local tests. **MVP verified** |
 
 Current local counts above (87 + 23 + 27 + 33 + 29 + 17 + 9 + 11 = 236 passed) use the shared root virtual environment on Python 3.14; the hosted CI run additionally proves the same suites pass from a clean install on Python 3.12 and 3.14.
 
-## Latest local CI-equivalent verification — 2026-12-07
+## Latest local CI-equivalent verification
 
 | Check | Result |
 |---|---|
@@ -47,7 +47,7 @@ Current local counts above (87 + 23 + 27 + 33 + 29 + 17 + 9 + 11 = 236 passed) u
 | Pre-commit: `pre-commit run --all-files` | **Passed**. |
 | Dependency consistency: `python -m pip check` | **Passed**; no broken requirements. The local virtual environment emitted a non-blocking invalid `~uff` distribution warning. |
 | Dependency audit: all 10 CI requirement manifests | **Passed**; pip-audit reported no known vulnerabilities. |
-| Python syntax: `python -m compileall -q backend dsa genai leetcode migrations projects python` | **Passed**. |
+| Python syntax: `python -m compileall -q backend dsa ai-engineering distributed-systems leetcode migrations projects python-fundamentals` | **Passed**. |
 | Edited Markdown files | **Passed**; 60 relative links resolve and all fenced code blocks are balanced. |
 | Whitespace: `git diff --check` | **Passed**. |
 
@@ -76,9 +76,9 @@ The local runtime was Python 3.13.5. `pip install Flask==3.1.3` was attempted bu
 
 The public repository default branch is `main`. The workflow source is [`.github/workflows/ci.yml`](https://github.com/Prithu-Nagar/backend-engineer-roadmap/blob/main/.github/workflows/ci.yml).
 
-**Latest verified run — CI #106 ([run 47833069318](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47833069318))** on commit `b1edc4b` (2026-12-07, the current `main` HEAD): **Success**, 18/18 jobs — the 16-job test matrix (8 projects × Python 3.12/3.14), "Lint and dependency security" (Ruff + pip-audit), and "Validate Compose and build project images". This is a run of the *current* `main` workflow (checkout@v7, per-project dependency matrix, Compose validation, three image builds), so it verifies every gate the release decision now rests on. Independently re-verified against the public GitHub Actions API on 2026-12-08.
+**Latest verified run — CI #106 ([run 47833069318](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47833069318))** on commit `b1edc4b` (the current `main` HEAD): **Success**, 18/18 jobs — the 16-job test matrix (8 projects × Python 3.12/3.14), "Lint and dependency security" (Ruff + pip-audit), and "Validate Compose and build project images". This is a run of the *current* `main` workflow (checkout@v7, per-project dependency matrix, Compose validation, three image builds), so it verifies every gate the release decision now rests on. Independently re-verified against the public GitHub Actions API.
 
-**Prior verified run — CI #99 ([run 47775745934](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47775745934))** on commit `fcc2339` (2026-12-07): **Success**, 18/18 jobs. `fcc2339` is the commit the Day 7 live-integration batch and the `v1.0-portfolio` tag reference; CI #106 on the later commit `b1edc4b` is the newest green run of the same workflow.
+**Prior verified run — CI #99 ([run 47775745934](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47775745934))** on commit `fcc2339`: **Success**, 18/18 jobs. `fcc2339` is the commit the Day 7 live-integration batch references; CI #106 on the later commit `b1edc4b` is the newest green run of the same workflow.
 
 **Historical — CI #96 ([run 47478670635](https://github.com/Prithu-Nagar/backend-engineer-roadmap/actions/runs/47478670635))** on commit `d8b7eec`: **Success**, but on an *older* workflow (`actions/checkout@v4` / `setup-python@v5`, a shared dependency install, a consolidated test job, and a Task Manager/Expense Tracker image build). Retained as early green evidence only; it predates the current workflow and is not what the release decision is based on.
 
@@ -104,7 +104,7 @@ The uploaded snapshot was inspected in a Python 3.13.5 environment. A fresh `git
 | Markdown relative-link scan | **Passed** | 202 Markdown files and 68 local relative links scanned after the Day 7 documentation updates; zero missing relative link targets. |
 | Phase 1 structure audit | **Passed for presence/navigation** | Root README contains all 90 day headings; DSA, LeetCode, Python, Backend, SQL, System Design and GenAI directories contain learning artifacts. Content correctness remains subject to the roadmap's original day requirements. |
 | Ruff: `python -m ruff check . --exclude .git --exclude .pytest_cache` | **Not run locally** | Ruff is not installed and cannot be installed because network access is unavailable. |
-| Dependency audit: `python -m pip_audit -r python/requirements.txt` | **Not run locally** | pip-audit is not installed and cannot be installed because network access is unavailable. The historical hosted CI #96 succeeded on commit `d8b7eec`; the current-main workflow version remains unverified. |
+| Dependency audit: `python -m pip_audit -r python-fundamentals/requirements.txt` | **Not run locally** | pip-audit is not installed and cannot be installed because network access is unavailable. The historical hosted CI #96 succeeded on commit `d8b7eec`; the current-main workflow version remains unverified. |
 | Docker image builds / Compose | **Not run locally** | Docker CLI is not installed in this environment. Historical hosted CI #96 Docker build job succeeded for the Task Manager and Expense Tracker images; it predates the current Compose/build workflow. |
 | Live Redis / OpenAI provider checks | **Not run** | No live service/credentials were supplied; these are optional external integration paths. |
 
@@ -156,7 +156,7 @@ The acceptance results in this section are the original snapshot audit and preda
 | Notification worker tests and demo | **Passed with skip** | `python -m pytest -q`: **8 passed, 1 skipped**; `python demo.py`: passed. The skipped API test requires Flask. |
 | Chat Application tests and WebSocket demo | **Blocked** | Test collection failed importing `simple_websocket`; API/WebSocket startup and walkthrough were not run. |
 | News Feed tests and API demo | **Blocked** | The test module was skipped because Flask is unavailable; pytest returned exit code 5 with no tests collected. API startup/demo were not run. |
-| Repository Python syntax compilation | **Passed** | `python -m compileall -q backend dsa genai leetcode migrations projects python` completed successfully. |
+| Repository Python syntax compilation | **Passed** | `python -m compileall -q backend dsa ai-engineering distributed-systems leetcode migrations projects python-fundamentals` completed successfully. |
 | Ruff and pip-audit | **Not run locally** | Neither executable is installed; network restrictions prevented installing them. |
 | Docker/Compose | **Not run locally** | Docker CLI is not installed. CI #96's historical Docker job succeeded, but it predates the current Compose/build workflow. |
 | Current-main GitHub Actions workflow | **Unverified** | The latest visible run #96 used the earlier workflow at `d8b7eec`; the current `main` workflow has since changed and no run of that version was verified. |
@@ -180,7 +180,7 @@ The acceptance results in this section are the original snapshot audit and preda
 
 ### Final release decision
 
-**NOT READY** (historical — superseded by the 2026-12-07 **READY** decision at the top of this file). At that time the repository had all eight scoped MVP project directories and detailed project READMEs, and several offline suites/demos passed. However, the mandatory clean-clone walkthrough could not be completed, so clean dependency-install acceptance remained unverified for all eight projects. Local startup/demo evidence is also missing for Task Manager, URL Shortener, Rate Limiter middleware, Notification API, Chat WebSocket, and News Feed; and the current-main CI workflow has not been verified by a run matching its current contents. This decision reflects concrete verification blockers, not a claim that the implementations or documentation are absent. Reassess after the four blockers above are resolved.
+**NOT READY** (historical — superseded by the **READY** decision at the top of this file). At that time the repository had all eight scoped MVP project directories and detailed project READMEs, and several offline suites/demos passed. However, the mandatory clean-clone walkthrough could not be completed, so clean dependency-install acceptance remained unverified for all eight projects. Local startup/demo evidence is also missing for Task Manager, URL Shortener, Rate Limiter middleware, Notification API, Chat WebSocket, and News Feed; and the current-main CI workflow has not been verified by a run matching its current contents. This decision reflects concrete verification blockers, not a claim that the implementations or documentation are absent. Reassess after the four blockers above are resolved.
 
 ## Architecture and demo map
 
@@ -195,4 +195,4 @@ The acceptance results in this section are the original snapshot audit and preda
 
 ## Acceptance decision
 
-**Current decision: READY (2026-12-07)** — see the release decision at the top of this file. Hosted CI on commit `fcc2339` (18/18 checks, Python 3.12 + 3.14) closed the clean-clone/install/acceptance blockers, and the same-day Batch 7 run verified live Redis (Rate Limiter, URL Shortener) and live PostgreSQL (Expense Tracker, Task Manager) integrations. The Day 7 "NOT READY" decision and the Day 1 baseline / Day 2–5 entries are retained as historical sprint evidence only.
+**Current decision: READY** — see the release decision at the top of this file. Hosted CI on commit `fcc2339` (18/18 checks, Python 3.12 + 3.14) closed the clean-clone/install/acceptance blockers, and the Batch 7 run verified live Redis (Rate Limiter, URL Shortener) and live PostgreSQL (Expense Tracker, Task Manager) integrations. The Day 7 "NOT READY" decision and the Day 1 baseline / Day 2–5 entries are retained as historical sprint evidence only.

@@ -14,8 +14,12 @@ class NotificationWorker:
     """Consumes queued requests and retries transient failures up to a limit."""
 
     def __init__(
-        self, service: NotificationService, provider: NotificationProvider,
-        *, max_attempts: int = 3, base_delay: float = 1.0,
+        self,
+        service: NotificationService,
+        provider: NotificationProvider,
+        *,
+        max_attempts: int = 3,
+        base_delay: float = 1.0,
         sleeper: Callable[[float], None] = sleep,
     ) -> None:
         if max_attempts < 1:
@@ -51,7 +55,9 @@ class NotificationWorker:
                 else:
                     self.service.mark_failed(notification_id, error)
             except Exception as exc:  # noqa: BLE001 - permanent provider failure
-                self.service.mark_failed(notification_id, str(exc) or exc.__class__.__name__)
+                self.service.mark_failed(
+                    notification_id, str(exc) or exc.__class__.__name__
+                )
             else:
                 self.service.mark_sent(notification_id, provider_message_id)
         finally:
